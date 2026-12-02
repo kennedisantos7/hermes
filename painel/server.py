@@ -159,9 +159,31 @@ def clientes():
                 elif it.suffix.lower() == ".png":
                     saidas.append({"nome": it.stem, "data": it.stat().st_mtime, "imagens": [rel(it)],
                                    "legenda": ler(it.with_suffix(".txt"), 5000)})
+        # identidade (só leitura, para o painel lateral da aba Pedidos)
+        descricao = ""
+        for bloco in ler(c / "brand.md", 4000).split("\n\n"):
+            bloco = bloco.strip()
+            if bloco and not bloco.startswith(("#", "|", "-", "`")):
+                descricao = " ".join(bloco.split())[:400]
+                break
+        arquivos = []
+        try:
+            for p in sorted(c.rglob("*")):
+                if len(arquivos) >= 30:
+                    break
+                if p.is_file() and p.suffix.lower() in TIPOS and p.suffix.lower() != ".txt" \
+                        and len(p.relative_to(c).parts) <= 3:
+                    arquivos.append({"nome": str(p.relative_to(c)).replace(os.sep, "/"), "caminho": rel(p)})
+        except Exception:  # noqa: BLE001
+            pass
         out.append({
             "slug": c.name,
             "nome": brand.get("nome", c.name),
+            "fontes": [f for f in (brand.get("fonte_titulo"), brand.get("fonte_texto")) if f],
+            "descricao": descricao,
+            "cidade": brand.get("cidade") or "",
+            "instagram": brand.get("instagram") or "",
+            "arquivos": arquivos,
             "formato": brand.get("formato_feed", "feed"),
             "cores": [brand.get(k) for k in ("cor_destaque_1", "cor_destaque_2", "cor_primaria", "cor_secundaria",
                                              "cor_fundo") if brand.get(k)][:4],

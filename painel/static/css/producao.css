@@ -1,0 +1,23 @@
+  /* ---------- produção ---------- */
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filtro button { background: var(--painel); border: 1px solid var(--borda2); color: var(--suave); border-radius: 999px;
+                   padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .filtro button.ativo { color: #fff; background: linear-gradient(135deg, rgba(34,197,94,.3), rgba(16,185,129,.18)); border-color: rgba(34,197,94,.5); }
+  .peca { margin-bottom: 18px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); padding: 18px; box-shadow: var(--sombra); }
+  .peca .titulo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .peca .titulo h3 { margin: 0; } .peca .titulo span { color: var(--fraco); font-size: 13px; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .tira { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .tira .mini { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
+  .tira img { height: 280px; max-width: 560px; object-fit: contain; border-radius: var(--r2); background: #07080b;
+              border: 1px solid var(--borda); cursor: zoom-in; display: block; transition: transform .2s; }
+  .tira img:hover { transform: translateY(-2px); }
+  .tira .baixa1 { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 10px; border: 0;
+                  background: rgba(9,11,16,.82); color: #fff; cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+                  backdrop-filter: blur(6px); }
+  .tira .baixa1 svg { width: 17px; height: 17px; }
+  .tira .mini:hover .baixa1, .tira .baixa1:focus { opacity: 1; }
+  @media (hover: none) { .tira .baixa1 { opacity: 1; } }
+  .baixa1.ocupado { opacity: .55; }
+  .dica-cel { display: none; margin: -8px 0 16px; color: var(--suave); font-size: 13px; }
+  body.celular .dica-cel { display: block; }

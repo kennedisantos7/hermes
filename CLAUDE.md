@@ -13,7 +13,20 @@ Sistema que produz criativos de redes sociais (carrosséis, posts, telão, faixa
 - `seed/criativos/` → semente do volume `~/criativos`: `skills/` (instruções do Hermes: SKILL.md + scripts),
   `templates/` (HTML das peças, tamanho no nome `-LxA.html`), `AGENDA.md` (regras de rotinas), `limites.json`.
   `NOTAS-INSTALACAO.md` = histórico de decisões: acrescente uma linha datada a cada mudança relevante.
-- `painel/` → `server.py` (HTTP, leitura pública) + `pedidos.py` (login por pessoa, chat com o Hermes) + `index.html`.
+- `painel/` → `server.py` (HTTP, leitura pública; serve `/static/*.css|.js` com `?v=<hash>`) + `pedidos.py` (login por
+  pessoa, chat com o Hermes) + `index.html` (só o esqueleto: `<link>`/`<script>` na ordem certa) + `static/`.
+  Mapa aba → arquivos (`painel/static/`):
+  | Aba | CSS | JS |
+  |---|---|---|
+  | comum (estado, API do estado, utilitários, navegação, topo, visualizador) | `css/base.css`, `css/tema.css`, `css/responsivo.css` | `js/core.js`, `js/inicio.js` |
+  | Pedidos (chat, empresa, equipe, login) | `css/pedidos.css`, `css/pedidos-layout.css` | `js/pedidos.js` |
+  | Clientes (Hermes Canvas, Kanban, Timeline) | `css/clientes.css` | `js/clientes.js` |
+  | Produção | `css/producao.css` | `js/producao.js` |
+  | Agenda (+ Execuções e Notas, que são só HTML preenchido pelo `render` do core) | `css/agenda.css` | `js/agenda.js` |
+  **Para mudar uma aba, leia só core.js/base.css e o arquivo daquela aba; não leia os outros.**
+  Os scripts são clássicos (sem módulos) e compartilham variáveis globais: a ordem dos `<script>`/`<link>` no
+  index.html importa (o `tema.css` fica entre `pedidos.css` e `pedidos-layout.css` de propósito). Chamadas de
+  inicialização ficam no `inicio.js`, carregado por último.
 - `image/` → executáveis instalados em `/usr/local/bin` (`hx`, `ops`, `criativos-cota`, `criativos-vigia`, `criativos-drive`…)
   e o cont-init `03-criativos-seed`.
 - `extra-arquivos/` → arquivos copiados para o volume sem sobrescrever (ex.: migrações de uso único).

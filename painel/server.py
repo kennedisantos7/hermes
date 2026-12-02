@@ -5,6 +5,7 @@ Parte pública (somente leitura): estado do gateway/cron, clientes, cronogramas,
 Parte com senha (aba Pedidos): conversa com o Hermes para pedir peças e mudanças (ver pedidos.py).
 Só serve arquivos de ~/criativos/saida e ~/criativos/clientes (imagens e .txt).
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -23,6 +24,20 @@ HOME = pathlib.Path(os.environ.get("HOME", "/opt/data"))
 BASE = pathlib.Path(os.environ.get("CRIATIVOS_DIR", HOME / "criativos")).resolve()
 HERMES_HOME = pathlib.Path(os.environ.get("HERMES_HOME", "/opt/data"))
 AQUI = pathlib.Path(__file__).resolve().parent
+STATIC = (AQUI / "static").resolve()
+TIPOS_STATIC = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+
+
+def versao_static():
+    """hash do conteúdo de painel/static: entra no ?v= dos <link>/<script> para o navegador não usar versão velha"""
+    h = hashlib.sha256()
+    for f in sorted(STATIC.rglob("*")) if STATIC.is_dir() else []:
+        if f.is_file():
+            h.update(str(f.relative_to(STATIC)).encode()); h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+VERSAO_STATIC = versao_static()
 PORTA = int(os.environ.get("PAINEL_PORTA", "8080"))
 HERMES = "/opt/hermes/.venv/bin/hermes"
 TIPOS = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
@@ -447,7 +462,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.json_resp(200, {"versao": int(c.get("versao") or 0), "atualizado": c.get("atualizado"),
                                         "por": c.get("por"), "dados": c.get("dados")})
         if u.path in ("/", "/index.html"):
-            return self.enviar(200, (AQUI / "index.html").read_bytes(), "text/html; charset=utf-8")
+            html = (AQUI / "index.html").read_bytes().replace(b"__V__", VERSAO_STATIC.encode())
+            return self.enviar(200, html, "text/html; charset=utf-8")
+        if u.path.startswith("/static/"):
+            # só .css/.js de dentro de painel/static (o caminho resolvido tem de continuar lá dentro)
+            alvo = (STATIC / unquote(u.path[len("/static/"):])).resolve()
+            if (STATIC not in alvo.parents or alvo.suffix.lower() not in TIPOS_STATIC or not alvo.is_file()):
+                return self.enviar(404, b"nao encontrado", "text/plain")
+            return self.enviar(200, alvo.read_bytes(), TIPOS_STATIC[alvo.suffix.lower()], cache_seg=31536000)
         if u.path == "/robots.txt":
             return self.enviar(200, b"User-agent: *\nDisallow: /\n", "text/plain")
         if u.path == "/saude":

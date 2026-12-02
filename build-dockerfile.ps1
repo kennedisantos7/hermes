@@ -19,11 +19,12 @@ try {
   Copy-Item (Join-Path $root "image\smoke_test.py") "$pk\"
   # pacote EXTRA (arquivo montado do Coolify, fora do limite do Dockerfile): painel + notas
   Copy-Item (Join-Path $root "painel\server.py"), (Join-Path $root "painel\pedidos.py"), (Join-Path $root "painel\index.html") "$ex\painel\"
+  Copy-Item -Recurse (Join-Path $root "painel\static") (Join-Path $ex "painel\static")
   Move-Item (Join-Path $pk "criativos\NOTAS-INSTALACAO.md") (Join-Path $ex "NOTAS-INSTALACAO.md")
   # arquivos binarios para o volume (ex.: recortes de fotos feitos no PC): copiados sem sobrescrever nada
   if (Test-Path (Join-Path $root "extra-arquivos")) { Copy-Item -Recurse (Join-Path $root "extra-arquivos") (Join-Path $ex "arquivos") }
   # fim de linha LF em tudo que e texto (inclui scripts sem extensao)
-  Get-ChildItem -Recurse -File $pk, $ex | Where-Object { $_.Extension -in "", ".md", ".py", ".html", ".json", ".txt", ".sh" } | ForEach-Object {
+  Get-ChildItem -Recurse -File $pk, $ex | Where-Object { $_.Extension -in "", ".md", ".py", ".html", ".json", ".txt", ".sh", ".css", ".js" } | ForEach-Object {
     $t = [IO.File]::ReadAllText($_.FullName) -replace "`r`n", "`n"
     [IO.File]::WriteAllText($_.FullName, $t, (New-Object Text.UTF8Encoding $false))
   }

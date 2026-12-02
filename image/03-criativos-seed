@@ -13,7 +13,9 @@ if [ -s "$X" ]; then
   rm -rf /tmp/extra && mkdir -p /tmp/extra
   if base64 -d "$X" | tar -xJ -C /tmp/extra; then
     mkdir -p /opt/criativos-painel
-    install -m 644 /tmp/extra/painel/* /opt/criativos-painel/
+    rm -rf /opt/criativos-painel/static
+    cp -r /tmp/extra/painel/. /opt/criativos-painel/
+    find /opt/criativos-painel -type d -exec chmod 755 {} + ; find /opt/criativos-painel -type f -exec chmod 644 {} +
     cp -f /tmp/extra/NOTAS-INSTALACAO.md "$D/NOTAS-INSTALACAO.md"
     [ -d /tmp/extra/arquivos ] && cp -r --update=none /tmp/extra/arquivos/. "$D"/ && echo "[criativos] arquivos extras copiados"
     echo "[criativos] pacote extra aplicado (painel + notas)"

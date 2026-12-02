@@ -30,6 +30,34 @@ TIPOS = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".web
 
 cache = {"cli": {}, "atualizado": 0}
 trava = threading.Lock()
+CANVAS = BASE / "painel" / "canvas.json"      # organização da aba Clientes (Hermes Canvas)
+CANVAS_MAX = 3 * 1024 * 1024
+trava_canvas = threading.Lock()
+
+
+def canvas_ler():
+    try:
+        c = json.loads(CANVAS.read_text(encoding="utf-8"))
+        return c if isinstance(c, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def canvas_salvar(base, dados, autor):
+    """grava o canvas se ninguém salvou depois de `base` -> (resposta, código http)"""
+    if not isinstance(dados, dict):
+        return {"erro": "dados inválidos"}, 400
+    with trava_canvas:
+        atual = canvas_ler()
+        versao = int(atual.get("versao") or 0)
+        if base is not None and int(base) != versao:
+            return {"erro": "conflito", "versao": versao, "por": atual.get("por"), "dados": atual.get("dados")}, 409
+        novo = {"versao": versao + 1, "atualizado": time.time(), "por": autor, "dados": dados}
+        CANVAS.parent.mkdir(parents=True, exist_ok=True)
+        tmp = CANVAS.with_suffix(".tmp")
+        tmp.write_text(json.dumps(novo, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(CANVAS)
+        return {"ok": True, "versao": novo["versao"], "atualizado": novo["atualizado"]}, 200
 
 
 def cli(*args, timeout=40):
@@ -383,6 +411,10 @@ class Handler(BaseHTTPRequestHandler):
                 dados = json.loads(self.corpo(8192) or b"{}")
                 erro = pedidos.salvar_formatos(dados.get("cliente"), dados.get("formatos"))
                 return self.json_resp(400, {"erro": erro}) if erro else self.json_resp(200, {"ok": True})
+            if u.path == "/api/canvas":
+                dados = json.loads(self.corpo(CANVAS_MAX) or b"{}")
+                resp, codigo = canvas_salvar(dados.get("base"), dados.get("dados"), eu.get("nome") or eu.get("login"))
+                return self.json_resp(codigo, resp)
             if u.path == "/api/cancelar":
                 dados = json.loads(self.corpo(4096) or b"{}")
                 return self.json_resp(200, {"ok": pedidos.cancelar(dados.get("conversa"))})
@@ -410,6 +442,10 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 c = None
             return self.json_resp(200, c) if c else self.json_resp(404, {"erro": "conversa não encontrada"})
+        if u.path == "/api/canvas":
+            c = canvas_ler()
+            return self.json_resp(200, {"versao": int(c.get("versao") or 0), "atualizado": c.get("atualizado"),
+                                        "por": c.get("por"), "dados": c.get("dados")})
         if u.path in ("/", "/index.html"):
             return self.enviar(200, (AQUI / "index.html").read_bytes(), "text/html; charset=utf-8")
         if u.path == "/robots.txt":

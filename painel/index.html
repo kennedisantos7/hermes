@@ -146,15 +146,83 @@
   .faixa.ok .ic { background: var(--ok); box-shadow: 0 0 12px var(--ok); } .faixa.erro .ic { background: var(--erro); box-shadow: 0 0 12px var(--erro); }
   .faixa.erro { border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.05); }
   .faixa b { display: block; } .faixa span { color: var(--suave); font-size: 13px; }
-  .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
-  .dia { padding: 12px; min-height: 110px; }
-  .dia.hoje { border-color: rgba(34,197,94,.55); box-shadow: 0 0 0 1px rgba(34,197,94,.25), var(--sombra); }
-  .dia .d { font-size: 12px; color: var(--fraco); margin-bottom: 9px; text-transform: capitalize; font-weight: 500; }
-  .dia.hoje .d { color: #86efac; font-weight: 650; }
-  .ev { font-size: 12.5px; background: var(--painel2); border-left: 3px solid var(--ok); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; line-height: 1.35; }
-  .ev.pausado { border-left-color: var(--fraco); opacity: .65; } .ev.vazio { border-left-color: var(--alerta); }
-  .ev b { display: block; }
+  /* status do agendador: uma linha */
+  .ag-status { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; padding: 10px 14px; border: 1px solid var(--borda);
+               border-radius: var(--r2); background: var(--painel); font-size: 13px; color: var(--txt); }
+  .ag-status .ic { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--fraco); margin-right: -10px; }
+  .ag-status.ok .ic { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .ag-status.erro { border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.05); }
+  .ag-status.erro .ic { background: var(--erro); box-shadow: 0 0 8px var(--erro); }
+  .ag-status b { font-weight: 600; }
+  .ag-status small { color: var(--fraco); font-size: 12px; margin-right: 4px; }
+  .ag-status .msg-erro { flex-basis: 100%; color: var(--suave); font-size: 12.5px; }
+  /* consumo: indicadores horizontais */
+  .ag-cotas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 28px; margin-top: 10px; padding: 12px 14px;
+              border: 1px solid var(--borda); border-radius: var(--r2); background: var(--painel); }
+  .ag-ind { min-width: 0; cursor: default; }
+  .ag-ind .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--suave); }
+  .ag-ind .t b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ag-ind .barra { height: 4px; margin: 7px 0 5px; }
+  .ag-ind .barra > b { top: -3px; bottom: -3px; width: 1px; }
+  .ag-ind small { color: var(--fraco); font-size: 11.5px; }
+  .ag-nota { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding-top: 9px; border-top: 1px solid var(--borda);
+             font-size: 12.5px; color: var(--suave); }
+  .ag-nota i { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--ok); }
+  .ag-nota.alerta i { background: var(--alerta); }
+  .sub-nota { text-transform: none; letter-spacing: 0; color: var(--fraco); font-weight: 400; font-size: 12px; }
+  /* filtros do fluxo */
+  .ag-filtros { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .ag-filtros button, .ag-filtros select { background: var(--painel); border: 1px solid var(--borda2); color: var(--suave); border-radius: 999px;
+    padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; transition: border-color .15s, color .15s; }
+  .ag-filtros button:hover { color: var(--txt); }
+  .ag-filtros button.ativo { color: #fff; border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.14); }
+  .ag-filtros button span { color: var(--fraco); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .ag-filtros select { margin-left: auto; color: var(--txt); outline: 0; max-width: 100%; }
+  /* linha do tempo */
+  .fluxo { position: relative; padding-left: 26px; }
+  .fluxo::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 14px; width: 2px; border-radius: 2px; background: var(--borda2); }
+  .fl-dia { position: relative; padding-bottom: 16px; }
+  .fl-marco { display: flex; align-items: baseline; gap: 10px; min-height: 22px; margin-bottom: 4px; }
+  .fl-marco::before { content: ""; position: absolute; left: -26px; top: 3px; width: 16px; height: 16px; border-radius: 50%;
+                      background: var(--bg); border: 2px solid var(--borda2); }
+  .fl-dia.hoje .fl-marco::before { border-color: var(--acento); background: radial-gradient(circle, var(--acento) 0 3px, var(--bg) 3.5px);
+                                   box-shadow: 0 0 0 4px rgba(34,197,94,.14); }
+  .fl-dia.passado .fl-marco::before { background: var(--painel3); }
+  .fl-marco b { font-size: 12.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--suave); }
+  .fl-dia.hoje .fl-marco b { color: #86efac; }
+  .fl-marco small { color: var(--fraco); font-size: 12px; }
+  .fl-dia.sem .fl-marco { opacity: .6; }
+  .fl-sep { margin: 2px 0 12px; font-size: 11px; color: var(--fraco); text-transform: uppercase; letter-spacing: .09em; }
+  .fl-itens { display: grid; gap: 2px; }
+  details.fl-it { --sc: var(--suave); position: relative; overflow: visible; margin: 0; background: none; border: 0; box-shadow: none; border-radius: 10px; }
+  details.fl-it.concluida { --sc: var(--ok); } details.fl-it.execucao { --sc: #2dd4bf; }
+  details.fl-it.atrasada { --sc: var(--alerta); } details.fl-it.falha { --sc: var(--erro); }
+  details.fl-it[open] { background: var(--painel); box-shadow: inset 0 0 0 1px var(--borda); }
+  details.fl-it > summary { display: grid; grid-template-columns: 46px minmax(110px, 190px) minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+                            padding: 8px 10px; border-radius: 10px; color: var(--txt); font-size: 13.5px; transition: background .15s; }
+  details.fl-it > summary:hover { background: var(--painel); }
+  details.fl-it > summary::before { content: ""; position: absolute; left: -22px; top: 15px; width: 8px; height: 8px; margin: 0;
+                                    border-radius: 50%; background: var(--sc); transform: none; }
+  details.fl-it.execucao > summary::before { box-shadow: 0 0 0 4px rgba(45,212,191,.22); animation: pulsa 1.2s infinite; }
+  .fl-it time { color: var(--suave); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .fl-it .cl { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fl-it .tit { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fl-it .post { color: var(--fraco); font-size: 12px; white-space: nowrap; }
+  .fl-st { justify-self: end; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+           color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, transparent); }
+  .fl-det { display: grid; gap: 10px; padding: 4px 12px 14px 68px; font-size: 13px; }
+  .fl-det dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 18px; }
+  .fl-det dt { color: var(--fraco); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .fl-det dd { color: var(--txt); }
+  .fl-det .aviso { margin-top: 0; padding: 9px 12px; font-size: 13px; }
+  .fl-det .btn { justify-self: start; }
+  details.ag-uso { margin-top: 24px; } details.ag-uso .card { border: 0; box-shadow: none; background: none; padding: 0 16px 16px; }
   .job { padding: 20px; margin-bottom: 16px; }
+  details.job { padding: 0; margin: 0 0 8px; overflow: hidden; }
+  details.job > summary.topo-j { display: flex; padding: 12px 16px; margin: 0; }
+  details.job > summary h4 { color: var(--txt); font-size: 14.5px; font-weight: 600; }
+  details.job > summary .prox { margin-left: auto; }
+  .job-corpo { padding: 2px 16px 16px; }
   .job .topo-j { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
   .job .topo-j h4 { font-size: 16px; }
   .chip { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
@@ -329,15 +397,7 @@
   .peca:nth-child(3n+2)::before { background: linear-gradient(180deg, #14b8a6, #059669); }
   .peca:nth-child(3n+3)::before { background: linear-gradient(180deg, #4ade80, #22c55e); }
   /* agenda */
-  .dia { position: relative; overflow: hidden; }
-  .dia::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--dc, var(--roxo)); opacity: .85; }
-  .dia:nth-child(7n+1) { --dc: #4ade80; } .dia:nth-child(7n+2) { --dc: #22c55e; } .dia:nth-child(7n+3) { --dc: #a3e635; }
-  .dia:nth-child(7n+4) { --dc: #34d399; } .dia:nth-child(7n+5) { --dc: #4ade80; } .dia:nth-child(7n+6) { --dc: #14b8a6; } .dia:nth-child(7n+7) { --dc: #059669; }
-  .dia .d { color: var(--dc, var(--fraco)); }
-  .dia.hoje { background: linear-gradient(180deg, color-mix(in srgb, var(--dc) 12%, var(--painel)), var(--painel)); border-color: var(--dc); }
-  .dia.hoje .d { color: var(--dc); }
-  .ev { background: color-mix(in srgb, var(--dc, var(--ok)) 8%, var(--painel2)); }
-  .job { border-left: 4px solid #4ade80; }
+  .job { border-left: 2px solid rgba(74,222,128,.55); }
   .barra > i { background: linear-gradient(90deg, #14b8a6, #4ade80); }
   .chip.rodando { background: rgba(20,184,166,.15); color: #14b8a6; }
   .faixa.ok { border-color: rgba(34,197,94,.35); background: linear-gradient(90deg, rgba(34,197,94,.10), var(--painel) 70%); }
@@ -377,7 +437,21 @@
     main { padding: 18px 14px 110px; }
     h2 { font-size: 21px; }
     .grade { grid-template-columns: 1fr; }
-    .semana { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ag-cotas { grid-template-columns: 1fr; }
+    .ag-filtros select { margin-left: 0; }
+    .fluxo { padding-left: 24px; }
+    .fl-marco::before { left: -24px; }
+    details.fl-it > summary::before { left: -20px; }
+    details.fl-it > summary { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 3px 10px; align-items: start; }
+    .fl-it time { grid-column: 1; grid-row: 1; padding-top: 1px; }
+    .fl-it .cl { grid-column: 2; grid-row: 1; }
+    .fl-st { grid-column: 3; grid-row: 1; }
+    .fl-it .tit { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
+    .fl-it .post { grid-column: 2 / -1; grid-row: 3; }
+    .fl-det { padding: 4px 10px 12px 10px; }
+    .fl-det dl { grid-template-columns: 1fr 1fr; }
+    details.job > summary.topo-j { flex-wrap: wrap; }
+    details.job > summary .prox { margin-left: 0; flex-basis: 100%; }
     .duas, .form .duas2 { grid-template-columns: 1fr; }
     .tira img { height: 230px; max-width: 80vw; }
     .ped { grid-template-columns: 1fr; height: auto; min-height: 0; }
@@ -425,16 +499,15 @@
     <div class="filtro" id="filtro"></div><div id="pecas"></div></section>
   <section id="agenda"><div class="cab-pag"><div><h2>Agenda</h2><p>Rotinas automáticas, cota do ChatGPT e segurança.</p></div></div>
     <div id="faixa"></div>
-    <h3 class="sub">Cota do ChatGPT</h3>
     <div id="cota"></div>
-    <h3 class="sub">Criações dos próximos 7 dias (2 dias antes de cada post)</h3>
-    <div class="semana" id="semana"></div>
+    <h3 class="sub">Fluxo de criações <span class="sub-nota">criação 2 dias antes de cada post</span></h3>
+    <div class="ag-filtros" id="agfiltro"></div>
+    <div class="fluxo" id="semana"></div>
     <h3 class="sub">Rotinas automáticas</h3>
     <div id="jobs"></div>
     <h3 class="sub">Segurança</h3>
     <div id="seguranca"></div>
-    <h3 class="sub">Consumo por peça</h3>
-    <div id="uso"></div>
+    <details class="ag-uso"><summary>Consumo por peça</summary><div id="uso"></div></details>
     <details><summary>Detalhes técnicos (saída do Hermes)</summary>
       <div class="duas" style="padding:0 16px 16px"><pre id="cronlist"></pre><div><pre id="cronstatus"></pre><pre id="gateway" style="margin-top:12px"></pre></div></div>
     </details>
@@ -654,10 +727,13 @@ async function baixarTodas(k, botao) {
 function faixa(d) {
   const hbIdade = d.heartbeat ? d.agora_ts - d.heartbeat : null;
   const ok = hbIdade !== null && hbIdade < 180;
-  return `<div class="faixa ${ok ? "ok" : "erro"}"><span class="ic"></span><div>
+  return `<div class="ag-status ${ok ? "ok" : "erro"}" title="Pedidos seus rodam a qualquer hora"><span class="ic"></span>
     <b>${ok ? "Agendador ligado" : "Agendador sem sinal — nada agendado vai rodar"}</b>
-    <span>${ok ? `Janela das rotinas automáticas 06:00–08:00 · até 2 ao mesmo tempo · pedidos seus rodam a qualquer hora · último sinal ${relativo(-hbIdade * 1000)} · fuso America/Sao_Paulo`
-               : "O gateway do Hermes parece parado. Veja Detalhes técnicos abaixo ou peça ao Claude Code para verificar."}</span></div></div>`;
+    <span><small>Rotinas</small>06:00–08:00</span>
+    <span><small>Simultâneas</small>até 2</span>
+    <span><small>Último sinal</small>${hbIdade !== null ? relativo(-hbIdade * 1000) : "nenhum"}</span>
+    <span><small>Fuso</small>${esc(d.tz || "America/Sao_Paulo")}</span>
+    ${ok ? "" : `<span class="msg-erro">O gateway do Hermes parece parado. Veja Detalhes técnicos abaixo ou peça ao Claude Code para verificar.</span>`}</div>`;
 }
 function horaDoJob(d, slug) {
   const j = d.jobs.find(x => x.cliente === slug && x.ativo);
@@ -665,46 +741,139 @@ function horaDoJob(d, slug) {
   const c = cronPartes(j.agenda); if (!c) return null;
   return `${String(c.hora[0]).padStart(2, "0")}:${String(c.min[0]).padStart(2, "0")}`;
 }
-function semana(d) {
+/* ---------- fluxo cronológico da agenda ---------- */
+let agFiltro = "todas", agCliente = "todos";
+const agAbertos = new Set();                      // itens expandidos continuam abertos na atualização automática
+const ESTADOS = { concluida: "Concluída", programada: "Programada", execucao: "Em execução", atrasada: "Atrasada", falha: "Falha" };
+const FILTROS = [["todas", "Todas"], ["programadas", "Programadas"], ["concluidas", "Concluídas"], ["atrasadas", "Atrasadas"]];
+const isoDia = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const ddmm = iso => { const [, m, dd] = String(iso || "").split("-"); return dd ? `${dd}/${m}` : "—"; };
+const dataCurta = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) : "—";
+const jobFalhou = j => !!j && (j.falhas_seguidas > 0 || (j.ultimo_status && j.ultimo_status !== "ok"));
+const dl = campos => `<dl>${campos.map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+const passaEstado = (a, f) => f === "todas" || (f === "programadas" ? a.estado === "programada" || a.estado === "execucao"
+                              : f === "concluidas" ? a.estado === "concluida" : a.estado === "atrasada");
+function atividades(d) {                          // produções pendentes (próximos 7 dias) + peças concluídas (últimos 2 dias)
   const hoje = new Date(d.agora); hoje.setHours(0, 0, 0, 0);
-  const fmt = iso => { const [a, m, dd] = iso.split("-"); return `${dd}/${m}`; };
+  const hojeIso = isoDia(hoje);
+  const ini = new Date(hoje); ini.setDate(hoje.getDate() - 2);
+  const fim = new Date(hoje); fim.setDate(hoje.getDate() + 6);
+  const fimIso = isoDia(fim);
+  const nomes = Object.fromEntries(d.clientes.map(c => [c.slug, c.nome]));
+  const out = [];
+  (d.producoes || []).forEach(p => {
+    if (p.dia_criacao > fimIso) return;
+    const j = d.jobs.find(x => x.cliente === p.cliente && x.ativo), ehHoje = p.dia_criacao === hojeIso;
+    const estado = j && j.rodando && ehHoje ? "execucao" : ehHoje && jobFalhou(j) ? "falha" : p.atrasada ? "atrasada" : "programada";
+    out.push({ tipo: "prod", dia: p.dia_criacao, hora: horaDoJob(d, p.cliente), cliente: p.cliente, nome: p.cliente_nome,
+               titulo: p.tema, post: p.data_post, estado, job: j, p, k: `p|${p.cliente}|${p.data_post}|${p.tema}` });
+  });
+  (d.uso || []).forEach(r => {
+    const dt = new Date(r.ts); if (isNaN(dt) || dt < ini) return;
+    out.push({ tipo: "uso", dia: isoDia(dt), hora: dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), cliente: r.cliente,
+               nome: nomes[r.cliente] || r.cliente, titulo: r.peca, estado: "concluida", r, k: `u|${r.ts}|${r.cliente}|${r.peca}` });
+  });
+  return { out, hoje };
+}
+function filtrosAgenda(d) {
+  const base = atividades(d).out.filter(a => agCliente === "todos" || a.cliente === agCliente);
+  return FILTROS.map(([f, rot]) => `<button data-f="${f}" class="${f === agFiltro ? "ativo" : ""}">${rot}<span>${base.filter(a => passaEstado(a, f)).length}</span></button>`).join("")
+    + `<select id="ag-cli" aria-label="Filtrar por cliente"><option value="todos">Todos os clientes</option>${d.clientes.map(c =>
+        `<option value="${esc(c.slug)}"${c.slug === agCliente ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>`;
+}
+function detalheProd(a, d) {
+  const j = a.job, agora = new Date(d.agora).getTime();
+  const pausada = j ? null : d.jobs.find(x => x.cliente === a.cliente);
+  const campos = [["Cliente", a.nome], ["Peça", [a.p.serie, a.titulo].filter(Boolean).join(" — ") || "—"],
+    ["Criação", dataCurta(a.dia) + (a.hora ? " às " + a.hora : "")], ["Postagem", dataCurta(a.post)],
+    ["Situação", ESTADOS[a.estado] + (a.p.atrasada ? " · passou do dia de criação" : "")],
+    ["Rotina", j ? cronHumano(j.agenda) : pausada ? "pausada" : "nenhuma rotina ativa"]];
+  if (j) campos.push(["Próxima execução", j.proxima ? `${dataHumana(j.proxima)} (${relativo(new Date(j.proxima).getTime() - agora)})` : "—"],
+    ["Última execução", j.ultima ? `${dataHumana(j.ultima)} · ${j.ultimo_status === "ok" ? "✓ concluída" : "✗ " + (j.ultimo_status || "")}` : "ainda não rodou"]);
+  const rot = j || pausada;
+  return dl(campos)
+    + (jobFalhou(j) && j.ultimo_erro ? `<div class="aviso erro"><b>Erro da última execução:</b> ${esc(String(j.ultimo_erro).slice(0, 400))}</div>` : "")
+    + (pausada?.pausado_motivo ? `<div class="aviso alerta">Rotina pausada: ${esc(pausada.pausado_motivo)}</div>` : "")
+    + (!rot ? `<div class="aviso alerta">Sem rotina automática para este cliente: a peça só sai por pedido direto ao Hermes.</div>` : "")
+    + (rot ? `<button class="btn chip" data-ver-rotina="${esc("j|" + rot.nome)}">Ver rotina de ${esc(a.nome)}</button>` : "");
+}
+function detalheUso(a) {
+  const r = a.r;
+  return dl([["Cliente", a.nome], ["Peça", r.peca || "—"], ["Concluída em", new Date(r.ts).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })],
+    ["Imagens", r.imagens ?? "—"], ["Origem", r.auto ? "rotina automática" : "pedido"],
+    ["Cota após a peça", `sessão ${r.sessao_pct ?? "—"}% · semana ${r.semanal_pct ?? "—"}%`]]);
+}
+function itemFluxo(a, d) {
+  const extra = a.tipo === "prod" ? `post ${ddmm(a.post)}` : a.r.auto ? "rotina" : "pedido";
+  return `<details class="fl-it ${a.estado}" data-k="${esc(a.k)}"${agAbertos.has(a.k) ? " open" : ""}>
+    <summary><time${a.hora ? "" : ` title="sem rotina ativa"`}>${esc(a.hora || "—")}</time><span class="cl">${esc(a.nome)}</span>
+      <span class="tit">${esc(a.titulo || "(sem tema)")}</span><span class="post">${esc(extra)}</span><span class="fl-st">${ESTADOS[a.estado]}</span></summary>
+    <div class="fl-det">${a.tipo === "uso" ? detalheUso(a) : detalheProd(a, d)}</div></details>`;
+}
+function fluxo(d) {
+  const { out, hoje } = atividades(d);
+  const vis = out.filter(a => (agCliente === "todos" || a.cliente === agCliente) && passaEstado(a, agFiltro));
   let html = "";
-  for (let i = 0; i < 7; i++) {
+  for (let i = -2; i < 7; i++) {
     const dia = new Date(hoje); dia.setDate(hoje.getDate() + i);
-    const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, "0")}-${String(dia.getDate()).padStart(2, "0")}`;
-    const evs = (d.producoes || []).filter(p => p.dia_criacao === iso).map(p => {
-      const h = horaDoJob(d, p.cliente);
-      return `<div class="ev ${p.atrasada ? "vazio" : ""} ${h ? "" : "pausado"}"><b>${h || "sem rotina"} · ${esc(p.cliente_nome)}</b>
-        ${esc(p.tema)}<br><span class="meta">post ${fmt(p.data_post)}${p.atrasada ? " · atrasada" : ""}</span></div>`;
-    });
-    const rotulo = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : dia.toLocaleDateString("pt-BR", { weekday: "short" });
-    html += `<div class="dia ${i === 0 ? "hoje" : ""}"><div class="d">${rotulo} · ${dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</div>${evs.join("") || `<div class="meta" style="font-size:12px">sem criação</div>`}</div>`;
+    const iso = isoDia(dia);
+    const its = vis.filter(a => a.dia === iso).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99") || String(a.post || "").localeCompare(String(b.post || "")));
+    if (i < 0 && !its.length) continue;          // dias passados só aparecem se tiverem peças concluídas
+    if (i === 2) html += `<div class="fl-sep">Próximos dias</div>`;
+    const sem = dia.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+    const dm = dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    const rot = i === -1 ? "Ontem" : i === 0 ? "Hoje" : i === 1 ? "Amanhã" : dia.toLocaleDateString("pt-BR", { weekday: "long" });
+    const info = `${Math.abs(i) <= 1 ? sem + " · " : ""}${dm} · ${its.length ? `${its.length} atividade${its.length > 1 ? "s" : ""}` : "sem atividades"}`;
+    html += `<div class="fl-dia ${i === 0 ? "hoje" : i < 0 ? "passado" : ""} ${its.length ? "" : "sem"}">
+      <div class="fl-marco"><b>${esc(rot)}</b><small>${esc(info)}</small></div>
+      ${its.length ? `<div class="fl-itens">${its.map(a => itemFluxo(a, d)).join("")}</div>` : ""}</div>`;
   }
   return html;
 }
+function renderAgenda() {
+  if (!dados) return;
+  $("#agfiltro").innerHTML = filtrosAgenda(dados);
+  $("#semana").innerHTML = fluxo(dados);
+}
+$("#agfiltro").addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (b) { agFiltro = b.dataset.f; renderAgenda(); } });
+$("#agfiltro").addEventListener("change", e => { if (e.target.id === "ag-cli") { agCliente = e.target.value; renderAgenda(); } });
+$("#agenda").addEventListener("toggle", e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  e.target.open ? agAbertos.add(k) : agAbertos.delete(k);
+}, true);
+$("#agenda").addEventListener("click", e => {
+  const b = e.target.closest("[data-ver-rotina]"); if (!b) return;
+  const alvo = [...document.querySelectorAll("#jobs details.job")].find(x => x.dataset.k === b.dataset.verRotina);
+  if (alvo) { alvo.open = true; alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
 function cotaCard(d) {
   const c = d.cota || {}, lim = d.limites || {};
-  if (!c.windows) return `<div class="vazio">Lendo a cota do ChatGPT… (atualiza a cada ~5 min)</div>`;
+  if (!c.windows) return `<div class="ag-cotas"><div class="ag-nota alerta" style="border:0;padding:0"><i></i>Lendo a cota do ChatGPT… (atualiza a cada ~5 min)</div></div>`;
   const jan = Object.fromEntries((c.windows || []).map(w => [(w.label || "").toLowerCase().startsWith("sess") ? "sessao" : "semanal", w]));
   const hojeIso = new Date(d.agora).toISOString().slice(0, 10);
   const autoHoje = (d.uso || []).filter(r => (r.ts || "").startsWith(hojeIso) && r.auto).length;
+  const renova = iso => iso ? new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
   const bloco = (nome, w, limite, explic) => {
     if (!w) return "";
     const p = Number(w.used_percent || 0), cls = p >= limite ? "erro" : p >= limite - 15 ? "alerta" : "";
-    return `<div class="linha"><small>${nome}</small><span class="cota-num">${p.toFixed(0)}%</span> usado
+    return `<div class="ag-ind" title="Renova ${esc(dataHumana(w.resets_at))} · rotinas pausam em ${limite}% ${explic}">
+      <div class="t">${nome}<b>${p.toFixed(0)}%</b></div>
       <div class="barra"><i class="${cls}" style="width:${Math.min(p, 100)}%"></i><b style="left:${limite}%" title="limite das rotinas"></b></div>
-      <div class="rel">renova ${esc(dataHumana(w.resets_at))} · rotinas pausam em ${limite}% ${explic}</div></div>`;
+      <small>renova ${esc(renova(w.resets_at))}</small></div>`;
   };
   const s = Number(jan.sessao?.used_percent || 0), w = Number(jan.semanal?.used_percent || 0);
   const pausado = s >= lim.pausar_automatico_sessao_pct || w >= lim.pausar_automatico_semanal_pct || autoHoje >= lim.max_pecas_automaticas_por_dia;
-  return `<div class="cotas">
-      ${bloco("Sessão (janela de 5 h)", jan.sessao, lim.pausar_automatico_sessao_pct, "")}
+  const maxAuto = Number(lim.max_pecas_automaticas_por_dia) || 0, pAuto = maxAuto ? Math.min(autoHoje / maxAuto * 100, 100) : 0;
+  return `<div class="ag-cotas">
+      ${bloco("Sessão (5 h)", jan.sessao, lim.pausar_automatico_sessao_pct, "")}
       ${bloco("Semana", jan.semanal, lim.pausar_automatico_semanal_pct, "(o resto fica para seus pedidos)")}
-      <div class="linha"><small>Peças automáticas hoje</small><span class="cota-num">${autoHoje}</span> de ${lim.max_pecas_automaticas_por_dia}
-        <div class="rel">plano ${esc(c.plan || "?")}${(c.details || []).length ? " · " + esc(c.details.join(" ")) : ""}</div></div>
-    </div>
-    <div class="aviso ${pausado ? "alerta" : "ok"}">${pausado ? "<b>Rotinas automáticas pausadas pelo limite.</b> As peças continuam na fila e saem na próxima rotina (ainda 1 dia antes do post). Seus pedidos diretos continuam funcionando."
-      : "<b>Rotinas liberadas.</b> Pedidos seus funcionam a qualquer hora; só recebem aviso se a cota passar de " + lim.avisar_manual_pct + "%."}</div>`;
+      <div class="ag-ind" title="plano ${esc(c.plan || "?")}${(c.details || []).length ? " · " + esc(c.details.join(" ")) : ""}">
+        <div class="t">Peças automáticas hoje<b>${autoHoje} de ${esc(lim.max_pecas_automaticas_por_dia)}</b></div>
+        <div class="barra"><i class="${autoHoje >= maxAuto ? "erro" : ""}" style="width:${pAuto}%"></i></div>
+        <small>contagem diária · plano ${esc(c.plan || "?")}</small></div>
+      <div class="ag-nota ${pausado ? "alerta" : ""}"><i></i>${pausado ? "<b>Rotinas automáticas pausadas pelo limite.</b> As peças continuam na fila e saem na próxima rotina (ainda 1 dia antes do post). Seus pedidos diretos continuam funcionando."
+        : "<b>Rotinas liberadas.</b> Pedidos seus funcionam a qualquer hora; só recebem aviso se a cota passar de " + esc(lim.avisar_manual_pct) + "%."}</div>
+    </div>`;
 }
 function disjuntorBanner(d) {
   if (!d.disjuntor) return "";
@@ -756,8 +925,11 @@ function usoTabela(d) {
   oQue += janela;
   const erro = falhou && j.ultimo_erro ? `<div class="aviso erro"><b>Erro da última execução:</b> ${esc(String(j.ultimo_erro).slice(0, 400))}</div>` : "";
   const execs = (j.execucoes || []).map(e => `<details><summary>${quando(e.data)} · resultado</summary><div class="leg" style="padding:0 14px 14px">${esc(e.resposta)}</div></details>`).join("");
-  return `<div class="job">
-    <div class="topo-j"><h4>${esc(j.cliente_nome || j.nome)}</h4>${chip}<span class="meta">${esc(j.nome)}</span></div>
+  const k = "j|" + j.nome;
+  return `<details class="job" data-k="${esc(k)}"${agAbertos.has(k) ? " open" : ""}>
+    <summary class="topo-j"><h4>${esc(j.cliente_nome || j.nome)}</h4>${chip}<span class="meta">${esc(j.nome)}</span>
+      <span class="meta prox">${j.ativo ? (prox ? "próxima " + esc(relativo(prox - agora)) : "sem próxima execução") : "pausado"}</span></summary>
+    <div class="job-corpo">
     <div class="linhas">
       <div class="linha"><small>Quando roda</small>${esc(cronHumano(j.agenda))}
         <div class="rel">${j.tolerancia_min ? `se a fila atrasar, começa até ${tolAte(j.agenda, j.tolerancia_min)}` : "na fila da manhã"}</div></div>
@@ -771,7 +943,7 @@ function usoTabela(d) {
     ${j.pausado_motivo ? `<div class="aviso alerta">Pausado: ${esc(j.pausado_motivo)}</div>` : ""}
     <div class="instr">Instrução da rotina: “${esc(j.instrucao)}”</div>
     ${execs ? `<h3 class="sub" style="margin-top:16px">Últimas execuções</h3>${execs}` : ""}
-  </div>`;
+  </div></details>`;
 }
 
 /* ---------- render ---------- */
@@ -786,7 +958,7 @@ function render(d) {
   $("#filtro").querySelectorAll("button").forEach(b => b.onclick = () => { filtroCliente = b.dataset.c; render(dados); });
   $("#pecas").innerHTML = pecas(d);
   $("#faixa").innerHTML = faixa(d);
-  $("#semana").innerHTML = semana(d);
+  renderAgenda();
   $("#cota").innerHTML = cotaCard(d);
   $("#disjuntor").innerHTML = disjuntorBanner(d);
   $("#seguranca").innerHTML = segurancaCard(d);

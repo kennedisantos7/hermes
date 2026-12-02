@@ -1,0 +1,2 @@
+Referências visuais (modelo aprovado em 21/11/2026): estão no Drive do Kennidi e chegam aqui pela sincronização da Fase 7.
+Enquanto isso, use ~/criativos/skills/criativo-carrossel/exemplo-small-talk.json como referência de estrutura.

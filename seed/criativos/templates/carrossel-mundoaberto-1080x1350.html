@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Template "mundo aberto" (estética de jogo de ação em cidade praiana ao pôr do sol: rosa/laranja/roxo + neon).
+     Inspirado no gênero, sem logos, personagens, artes ou fontes de nenhum jogo específico.
+     Campos: etiqueta (missão), titulo [[destaque em degradê]], texto, lista, imagem (painel), fundo (imagem em tela cheia),
+     tema: "capa" | "noite" (padrão) | "por-do-sol"; cta no fim. -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --s: 1; --si: 1; --rosa: #FF3D9A; --laranja: #FF8A3D; --amarelo: #FFD23F; --roxo: #2A0E45; --noite: #12061F; --ciano: #2DE2E6; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; position: relative; font-family: 'Inter', sans-serif; color: #fff; background: var(--noite); }
+  body.noite, body.claro { background: radial-gradient(ellipse at 80% 0%, #3B1366 0%, transparent 55%), linear-gradient(180deg, #1A0830 0%, var(--noite) 70%); }
+  body.por-do-sol { background: linear-gradient(180deg, #2A0E45 0%, #7A1B6B 38%, #E0306F 66%, #FF8A3D 100%); }
+  body.escuro { background: var(--noite); }   /* capa/fim sem "tema" explícito */
+
+  /* imagem em tela cheia (capa) com véu para leitura */
+  .fundo-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .fundo-img::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(18,6,31,.85) 0%, rgba(18,6,31,.25) 38%, rgba(18,6,31,.15) 60%, rgba(18,6,31,.9) 100%); }
+
+  /* grão + linhas de TV */
+  .grao { position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px); }
+  /* palmeiras (silhueta) */
+  .palmeiras { position: absolute; left: 0; right: 0; bottom: 0; height: 330px; pointer-events: none; opacity: .55; }
+  body.capa .palmeiras { display: none; }
+
+  /* HUD: minimapa + estrelas de progresso */
+  .mapa { position: absolute; left: 70px; bottom: 70px; width: 120px; height: 120px; border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.85); background: radial-gradient(circle, #2b3d55 0 55%, #1d2a3d 56%);
+    box-shadow: 0 0 0 4px rgba(0,0,0,.35), 0 0 30px rgba(45,226,230,.35); overflow: hidden; }
+  .mapa::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 47%, rgba(255,255,255,.35) 47% 53%, transparent 53%),
+                linear-gradient(0deg, transparent 30%, rgba(255,255,255,.3) 30% 35%, transparent 35% 64%, rgba(255,255,255,.3) 64% 69%, transparent 69%); }
+  .mapa::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-50%,-60%);
+    border-left: 13px solid transparent; border-right: 13px solid transparent; border-bottom: 26px solid var(--amarelo); filter: drop-shadow(0 0 6px var(--amarelo)); }
+  body.capa .mapa, body.fim .mapa { display: none; }
+  .estrelas { position: absolute; top: 56px; right: 70px; display: flex; gap: 8px; font-size: 44px; line-height: 1; }
+  .estrelas i { font-style: normal; color: rgba(255,255,255,.25); text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+  .estrelas i.on { color: #fff; text-shadow: 0 0 12px rgba(255,255,255,.7), 0 2px 0 rgba(0,0,0,.6); }
+  .pagina { position: absolute; top: 112px; right: 72px; font-family: 'Anton', sans-serif; font-size: 26px; letter-spacing: .12em; color: rgba(255,255,255,.7); }
+
+  /* conteúdo */
+  #conteudo { position: absolute; left: 80px; right: 80px; top: 70px; }
+  #conteudo > * + * { margin-top: var(--g, 0px); }
+  .linha1 { display: block; } .linha1 .icone { display: none; }
+  .tag, .etiqueta { display: inline-block; font-family: 'Anton', sans-serif; font-size: 34px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--amarelo); text-shadow: 0 3px 0 rgba(0,0,0,.7); margin-bottom: calc(26px * var(--s)); }
+  h1 { font-family: 'Anton', sans-serif; font-weight: 400; text-transform: uppercase; font-size: calc(112px * var(--s)); line-height: .98;
+       transform: skew(-6deg); transform-origin: left; letter-spacing: .5px; margin: calc(130px * var(--s)) 0 calc(36px * var(--s));
+       text-shadow: 6px 6px 0 #000, 0 0 40px rgba(255,61,154,.35); }
+  body:not(.capa) h1 { margin-top: calc(110px * var(--s)); font-size: calc(96px * var(--s)); }
+  body.capa h1 { font-size: calc(128px * var(--s)); }
+  .v { background: linear-gradient(180deg, #FFE36E 0%, var(--laranja) 45%, var(--rosa) 100%); -webkit-background-clip: text; background-clip: text;
+       color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(6px 6px 0 #000); }
+  .texto .v, .nota .v, .lista .v { background: none; color: var(--amarelo); filter: none; font-weight: 800; }
+  .l { color: var(--ciano); } .c { color: rgba(255,255,255,.65); }
+  .texto, .nota { font-size: calc(38px * var(--s)); line-height: 1.35; color: rgba(255,255,255,.92); margin-bottom: calc(26px * var(--s));
+    text-shadow: 0 2px 6px rgba(0,0,0,.5); max-width: 900px; }
+  .nota { font-size: calc(28px * var(--s)); }
+  .lista { list-style: none; margin-bottom: calc(26px * var(--s)); }
+  .lista li { display: flex; gap: 22px; align-items: center; font-size: calc(42px * var(--s)); font-weight: 800; margin-bottom: calc(20px * var(--s));
+    text-shadow: 0 3px 0 rgba(0,0,0,.6); }
+  .lista li::before { content: "✓"; flex: 0 0 auto; width: calc(54px * var(--s)); height: calc(54px * var(--s)); display: grid; place-items: center;
+    border-radius: 12px; background: var(--amarelo); color: #12061F; font-size: calc(34px * var(--s)); text-shadow: none; }
+  .ilustracao { display: block; width: 100%; height: calc(500px * var(--si)); object-fit: cover; border-radius: 26px;
+    border: 5px solid #fff; box-shadow: 0 0 0 5px var(--rosa), 0 20px 50px rgba(0,0,0,.55); margin-top: 10px; }
+
+  /* rodapés */
+  .handle { position: absolute; right: 80px; bottom: 82px; font-family: 'Anton', sans-serif; font-size: 30px; letter-spacing: .06em; color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.7); }
+  body.capa .handle, body.fim .handle { display: none; }
+  .assinatura { display: none; position: absolute; left: 80px; bottom: 70px; text-shadow: 0 3px 0 rgba(0,0,0,.7); }
+  body.capa .assinatura { display: block; }
+  .assinatura b { display: block; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 40px; letter-spacing: .04em; }
+  .assinatura span { font-size: 22px; font-weight: 800; letter-spacing: .14em; color: var(--amarelo); }
+  .deslize { display: none; position: absolute; right: 80px; bottom: 76px; font-size: 0; }
+  body.capa .deslize { display: block; }
+  .deslize::after { content: "ARRASTE ▶"; font-family: 'Anton', sans-serif; font-size: 32px; letter-spacing: .1em; color: var(--amarelo); text-shadow: 0 3px 0 #000; }
+  .selo { display: none; position: absolute; left: 80px; right: 80px; top: 150px; text-align: left; }
+  body.fim .selo { display: block; }
+  .selo b { display: inline-block; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 64px; letter-spacing: .06em; color: var(--amarelo);
+    transform: skew(-6deg); text-shadow: 5px 5px 0 #000; }
+  .selo span { display: block; font-family: 'Anton', sans-serif; font-size: 30px; letter-spacing: .14em; color: #fff; margin-top: 4px; text-shadow: 0 3px 0 #000; }
+  body.fim #conteudo { top: 250px; }
+  body.fim h1 { margin-top: calc(60px * var(--s)); }
+  .cta { position: absolute; left: 80px; right: 80px; bottom: 80px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; font-size: 0; }
+  .cta .ok { display: none; }
+  .cta::before { content: attr(data-texto); font-family: 'Anton', sans-serif; font-size: 40px; letter-spacing: .08em; color: #12061F;
+    background: linear-gradient(90deg, var(--amarelo), var(--laranja)); padding: 22px 50px; border-radius: 14px; transform: skew(-6deg);
+    box-shadow: 6px 6px 0 #000, 0 0 40px rgba(255,138,61,.5); }
+  .cta::after { content: "LINK NA BIO · {{INSTAGRAM}}"; font-family: 'Anton', sans-serif; font-size: 26px; letter-spacing: .12em; color: #fff; text-shadow: 0 3px 0 #000; }
+</style></head>
+<body class="{{CLASSES}}">
+  {{ICONE_HTML}}
+  <svg class="palmeiras" viewBox="0 0 1080 330" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <g fill="#0a0314">
+      <path d="M960 330 C955 250 948 190 935 120 L943 118 C958 190 966 250 972 330Z"/>
+      <path d="M938 122 C900 95 860 92 820 110 C860 80 905 82 940 112Z M940 118 C930 80 905 55 870 45 C915 48 940 75 946 112Z M944 116 C975 85 1010 78 1050 88 C1012 95 980 105 950 120Z M944 120 C985 112 1030 120 1065 150 C1025 135 985 128 948 126Z M940 122 C915 140 895 170 888 205 C890 165 910 135 936 117Z"/>
+      <path d="M120 330 C124 260 132 210 146 150 L138 148 C122 210 114 260 108 330Z"/>
+      <path d="M142 152 C180 128 220 126 258 142 C220 112 176 115 140 144Z M140 148 C150 110 175 88 210 78 C165 82 140 108 134 144Z M136 146 C105 118 70 112 32 122 C70 128 102 138 132 152Z M136 150 C96 144 52 152 18 182 C58 166 98 160 134 156Z"/>
+      <rect x="0" y="300" width="1080" height="30"/>
+    </g>
+  </svg>
+  <div class="grao"></div>
+  <div class="estrelas" id="estrelas"></div>
+  <div class="pagina">MISSÃO {{PAGINA2}}/{{TOTAL2}}</div>
+  <div class="mapa"></div>
+  <div class="selo"><b>MISSÃO CUMPRIDA</b><span>+ OPERAÇÃO NO CONTROLE</span></div>
+  <div id="conteudo">{{CONTEUDO}}</div>
+  <div class="handle">{{INSTAGRAM}}</div>
+  <div class="assinatura"><b>{{ASSINATURA_NOME}}</b><span>{{ASSINATURA_CARGO}}</span></div>
+  {{RODAPE_HTML}}
+<script>
+  // estrelas de "procurado" = progresso no carrossel (5 estrelas)
+  (function () { const p = {{PAGINA}}, t = {{TOTAL}}, on = Math.max(1, Math.round(p / t * 5));
+    document.getElementById('estrelas').innerHTML = Array.from({length: 5}, (_, i) => `<i class="${i < on ? 'on' : ''}">★</i>`).join(''); })();
+  window.__ajustar = function (limite) {
+    limite = Math.min(limite, 1350 - (document.body.classList.contains('capa') ? 190 : 230));
+    const el = document.getElementById('conteudo');
+    const raiz = document.documentElement;
+    const set = s => { raiz.style.setProperty('--s', s); raiz.style.setProperty('--si', Math.min(s, 1)); };
+    const fundo = () => el.getBoundingClientRect().bottom;
+    const largo = () => Array.from(el.querySelectorAll('h1, .texto, .nota, .lista li')).some(e => e.scrollWidth > e.clientWidth + 2);
+    const cabe = () => fundo() <= limite && !largo();
+    let s = 1; set(s);
+    if (!cabe()) { while (!cabe() && s > 0.6) { s = +(s - 0.03).toFixed(2); set(s); } }
+    else { const maxS = el.querySelector('.ilustracao') ? 1.1 : 1.35;
+           while (s < maxS) { const t = +(s + 0.03).toFixed(2); set(t); if (!cabe()) { set(s); break; } s = t; } }
+    return { escala: s, base: Math.round(fundo()), largo: largo() };
+  };
+</script>
+</body></html>

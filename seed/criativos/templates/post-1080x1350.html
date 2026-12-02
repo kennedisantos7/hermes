@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family={{FONTE_TITULO_URL}}:wght@800&family={{FONTE_TEXTO_URL}}:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden;
+         font-family: '{{FONTE_TEXTO}}', sans-serif; color: {{COR_TEXTO}}; }
+  .fundo { position: absolute; inset: 0; background: url('{{FUNDO}}') center/cover; }
+  .veu { position: absolute; inset: 0;
+         background: linear-gradient(180deg, transparent 35%, {{COR_PRIMARIA}} 92%); }
+  .conteudo { position: absolute; left: 80px; right: 80px; bottom: 120px; }
+  h1 { font-family: '{{FONTE_TITULO}}', sans-serif; font-weight: 800;
+       font-size: 84px; line-height: 1.05; margin-bottom: 28px; }
+  p { font-size: 36px; line-height: 1.3; margin-bottom: 44px; }
+  .cta { display: inline-block; background: {{COR_SECUNDARIA}}; color: #111;
+         font-weight: 600; font-size: 32px; padding: 20px 40px; border-radius: 999px; }
+  .logo { position: absolute; top: 64px; left: 80px; height: 90px; }
+</style></head>
+<body>
+  <div class="fundo"></div><div class="veu"></div>
+  <img class="logo" src="{{LOGO}}">
+  <div class="conteudo">
+    <h1>{{HEADLINE}}</h1>
+    <p>{{SUB}}</p>
+    <span class="cta">{{CTA}}</span>
+  </div>
+</body></html>

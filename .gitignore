@@ -1,0 +1,11 @@
+# gerados pelo build-dockerfile.ps1 / deploy.ps1
+Dockerfile
+pacote-extra.b64
+# material de clientes (fotos, logos, kits) fica fora do repositório
+clientes-extra/
+extra-arquivos/clientes/
+# segredos (o token do Coolify fica em %USERPROFILE%\.coolify-hermes.env, fora do projeto)
+*.env
+.env*
+__pycache__/
+*.pyc

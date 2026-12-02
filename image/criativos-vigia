@@ -1,0 +1,225 @@
+#!/opt/criativos-venv/bin/python
+"""criativos-vigia — gatilhos de segurança (serviço s6, roda a cada 60 s como hermes).
+
+Não depende da IA: observa o sistema e puxa o freio sozinho.
+- Disjuntor geral (pausa TODAS as rotinas e cancela o que estiver rodando):
+  imagens/hora, peças/hora, mesma peça renderizada demais, salto brusco na cota, jobs demais.
+- Por rotina (pausa só aquela): roda mais de 1x/dia, fora da janela 06:00–08:00, execuções demais no dia,
+  execução longa demais (cancela).
+O chat continua funcionando para o Kennidi investigar. Liberar: `criativos-cota liberar` (só com pedido dele).
+Estado em ~/criativos/uso/: disjuntor.json, alertas.jsonl, vigia-estado.json, cota-historico.jsonl.
+"""
+import json
+import os
+import pathlib
+import re
+import subprocess
+import time
+from datetime import date, datetime
+
+HOME = pathlib.Path(os.environ.get("HOME", "/opt/data"))
+BASE = pathlib.Path(os.environ.get("CRIATIVOS_DIR", HOME / "criativos"))
+HH = pathlib.Path(os.environ.get("HERMES_HOME", "/opt/data"))
+USO = BASE / "uso"
+HERMES = "/opt/hermes/.venv/bin/hermes"
+PADRAO = {"max_imagens_por_hora": 100, "max_pecas_por_hora": 20, "max_renders_mesma_peca": 8,
+          "max_minutos_por_execucao": 30, "max_salto_sessao_pct_30min": 50, "max_execucoes_job_por_dia": 3,
+          "max_jobs": 40, "janela_inicio": 6, "janela_fim": 8}
+
+
+def agora():
+    return datetime.now().astimezone()
+
+
+def lim():
+    try:
+        dados = json.loads((BASE / "limites.json").read_text(encoding="utf-8"))
+        return {**PADRAO, **(dados.get("seguranca") or {})}
+    except Exception:  # noqa: BLE001
+        return dict(PADRAO)
+
+
+def ler_json(p, padrao):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return padrao
+
+
+def gravar_json(p, dados):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+def alerta(nivel, motivo, acao):
+    USO.mkdir(parents=True, exist_ok=True)
+    reg = {"ts": agora().isoformat(timespec="seconds"), "nivel": nivel, "motivo": motivo, "acao": acao}
+    with open(USO / "alertas.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+    print(f"[vigia] {nivel}: {motivo} -> {acao}", flush=True)
+
+
+def hermes(*args):
+    try:
+        r = subprocess.run([HERMES, *args], capture_output=True, text=True, timeout=60,
+                           cwd=str(HOME), env={**os.environ, "HOME": str(HOME)})
+        return r.returncode == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def jobs():
+    return ler_json(HH / "cron" / "jobs.json", {}).get("jobs", [])
+
+
+def ativo(j):
+    return j.get("enabled", True) and not j.get("paused_at") and j.get("state") != "paused"
+
+
+def rodando(j):
+    return bool(j.get("fire_claim"))
+
+
+def disjuntor(motivo):
+    arq = USO / "disjuntor.json"
+    if arq.exists():
+        return
+    pausados = []
+    for j in jobs():
+        if rodando(j):
+            hermes("cron", "cancel", j["id"], "--reason", f"disjuntor: {motivo}")
+        if ativo(j):
+            if hermes("cron", "pause", j["id"]):
+                pausados.append(j["id"])
+    gravar_json(arq, {"desde": agora().isoformat(timespec="seconds"), "motivo": motivo, "jobs_pausados": pausados})
+    alerta("DISJUNTOR", motivo, f"{len(pausados)} rotina(s) pausada(s); execuções em andamento canceladas")
+
+
+def pausar_job(j, motivo):
+    if ativo(j):
+        hermes("cron", "pause", j["id"])
+        alerta("ROTINA", f"{j.get('name')}: {motivo}", "rotina pausada")
+
+
+def contar_recentes(pasta, padrao, segundos):
+    if not pasta.exists():
+        return 0
+    corte = time.time() - segundos
+    return sum(1 for p in pasta.glob(padrao) if p.is_file() and p.stat().st_mtime >= corte)
+
+
+def checar(estado):
+    L = lim()
+    agora_ts = time.time()
+    js = jobs()
+
+    # ---------- por rotina ----------
+    vistos = estado.setdefault("rodando_desde", {})
+    for j in js:
+        jid = j.get("id")
+        sch = j.get("schedule") or {}
+        expr = sch.get("expr") or ""
+        partes = expr.split()
+        if sch.get("kind") != "cron" or len(partes) != 5:
+            pausar_job(j, f"agenda '{expr or sch}' não é uma rotina diária simples")
+            continue
+        minuto, hora = partes[0], partes[1]
+        if not (minuto.isdigit() and hora.isdigit()):
+            pausar_job(j, f"agenda '{expr}' roda mais de uma vez por dia")
+        elif not (L["janela_inicio"] <= int(hora) < L["janela_fim"]):
+            pausar_job(j, f"agenda '{expr}' fora da janela {L['janela_inicio']:02d}:00–{L['janela_fim']:02d}:00")
+        hoje = date.today().isoformat()
+        execs_hoje = contar_recentes(HH / "cron" / "output" / str(jid), f"{hoje}_*.md", 86400)
+        if execs_hoje > L["max_execucoes_job_por_dia"]:
+            pausar_job(j, f"{execs_hoje} execuções hoje (máximo {L['max_execucoes_job_por_dia']})")
+        if rodando(j):
+            inicio = vistos.setdefault(jid, agora_ts)
+            if agora_ts - inicio > L["max_minutos_por_execucao"] * 60:
+                hermes("cron", "cancel", jid, "--reason", "execução longa demais (vigia)")
+                alerta("ROTINA", f"{j.get('name')}: rodando há {int((agora_ts - inicio) / 60)} min", "execução cancelada")
+                vistos.pop(jid, None)
+        else:
+            vistos.pop(jid, None)
+
+    # ---------- disjuntor geral ----------
+    if len(js) > L["max_jobs"]:
+        return disjuntor(f"{len(js)} rotinas cadastradas (máximo {L['max_jobs']}): possível criação em massa")
+    imgs = contar_recentes(HH / "cache" / "generated" / "images", "*", 3600)
+    if imgs > L["max_imagens_por_hora"]:
+        return disjuntor(f"{imgs} imagens geradas na última hora (máximo {L['max_imagens_por_hora']})")
+    pecas = 0
+    for arq in sorted(USO.glob("2*.jsonl"))[-1:]:
+        for l in arq.read_text(encoding="utf-8").splitlines():
+            try:
+                ts = datetime.fromisoformat(json.loads(l)["ts"]).timestamp()
+                pecas += ts >= agora_ts - 3600
+            except Exception:  # noqa: BLE001
+                pass
+    if pecas > L["max_pecas_por_hora"]:
+        return disjuntor(f"{pecas} peças registradas na última hora (máximo {L['max_pecas_por_hora']})")
+    renders = {}
+    arq = USO / "renders.jsonl"
+    if arq.exists():
+        for l in arq.read_text(encoding="utf-8").splitlines()[-500:]:
+            try:
+                r = json.loads(l)
+                if datetime.fromisoformat(r["ts"]).timestamp() >= agora_ts - 6 * 3600:
+                    renders[r["saida"]] = renders.get(r["saida"], 0) + 1
+            except Exception:  # noqa: BLE001
+                pass
+    for saida, n in renders.items():
+        if n > L["max_renders_mesma_peca"]:
+            return disjuntor(f"a peça {pathlib.Path(saida).name} foi renderizada {n} vezes em 6 h: possível loop de correção")
+
+    # ---------- salto na cota (amostra a cada 5 min) ----------
+    if agora_ts - estado.get("ultima_cota", 0) >= 300:
+        estado["ultima_cota"] = agora_ts
+        try:
+            r = subprocess.run([HERMES, "usage", "--json"], capture_output=True, text=True, timeout=60,
+                               env={**os.environ, "HOME": str(HOME)})
+            dados = json.loads(r.stdout[r.stdout.index("{"):])
+            s = next((w.get("used_percent") for w in dados.get("windows", []) if w.get("label", "").lower().startswith("sess")), None)
+            if s is not None:
+                with open(USO / "cota-historico.jsonl", "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"ts": agora().isoformat(timespec="seconds"), "sessao_pct": s}) + "\n")
+                hist = [json.loads(l) for l in (USO / "cota-historico.jsonl").read_text().splitlines()[-12:]]
+                antigos = [h["sessao_pct"] for h in hist if datetime.fromisoformat(h["ts"]).timestamp() >= agora_ts - 1800]
+                if antigos and s - min(antigos) > L["max_salto_sessao_pct_30min"]:
+                    return disjuntor(f"cota da sessão subiu {s - min(antigos):.0f} pontos em 30 min (máximo {L['max_salto_sessao_pct_30min']})")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def main():
+    USO.mkdir(parents=True, exist_ok=True)
+    print("[vigia] ativo", flush=True)
+    while True:
+        estado = ler_json(USO / "vigia-estado.json", {})
+        try:
+            checar(estado)
+        except Exception as e:  # noqa: BLE001
+            print(f"[vigia] erro na checagem: {e}", flush=True)
+        # reenvio ao Google Drive do que ficou na fila (limite de requisições do Google), a cada 15 min
+        try:
+            fila = USO / "drive-pendente.json"
+            if fila.exists() and fila.read_text(encoding="utf-8").strip() not in ("", "[]") and                     time.time() - estado.get("drive_ultimo", 0) > 900:
+                estado["drive_ultimo"] = time.time()
+                subprocess.Popen(["/usr/local/bin/criativos-drive", "reenviar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception as e:  # noqa: BLE001
+            print(f"[vigia] erro no reenvio ao Drive: {e}", flush=True)
+        # rede de segurança: sincroniza com o Drive as peças recentes (a cada 30 min)
+        if time.time() - estado.get("drive_sync", 0) > 1800:
+            estado["drive_sync"] = time.time()
+            try:
+                subprocess.Popen(["/usr/local/bin/criativos-drive", "sincronizar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception as e:  # noqa: BLE001
+                print(f"[vigia] erro na sincronização do Drive: {e}", flush=True)
+        estado["ultimo_ciclo"] = agora().isoformat(timespec="seconds")
+        gravar_json(USO / "vigia-estado.json", estado)
+        time.sleep(60)
+
+
+if __name__ == "__main__":
+    main()

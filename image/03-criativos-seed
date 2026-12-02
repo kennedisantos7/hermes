@@ -1,0 +1,53 @@
+#!/bin/sh
+# Roda como root no boot do container (s6 cont-init), depois do 01-hermes-setup.
+# 1) copia os arquivos-semente para ~/criativos sem sobrescrever nada que ja exista;
+# 2) registra ~/criativos/skills em skills.external_dirs do config.yaml (uma vez).
+set -eu
+D=/opt/data/criativos
+mkdir -p "$D/saida"
+cp -r --update=none /opt/criativos-seed/criativos/. "$D"/ || echo "[criativos] aviso: copia parcial da semente"
+# as notas de instalacao sao mantidas pelo Claude Code: sempre a versao da imagem
+# pacote extra (painel + notas) vem por arquivo montado do Coolify, fora do limite de tamanho do Dockerfile
+X=/opt/criativos-extra/pacote.b64
+if [ -s "$X" ]; then
+  rm -rf /tmp/extra && mkdir -p /tmp/extra
+  if base64 -d "$X" | tar -xJ -C /tmp/extra; then
+    mkdir -p /opt/criativos-painel
+    install -m 644 /tmp/extra/painel/* /opt/criativos-painel/
+    cp -f /tmp/extra/NOTAS-INSTALACAO.md "$D/NOTAS-INSTALACAO.md"
+    [ -d /tmp/extra/arquivos ] && cp -r --update=none /tmp/extra/arquivos/. "$D"/ && echo "[criativos] arquivos extras copiados"
+    echo "[criativos] pacote extra aplicado (painel + notas)"
+  else
+    echo "[criativos] ERRO: pacote extra corrompido"
+  fi
+  rm -rf /tmp/extra
+else
+  echo "[criativos] aviso: pacote extra ausente (painel sem arquivos)"
+fi
+# politica de agenda: sempre a versao da imagem; a tabela de vagas (VAGAS.md) e do Hermes (copiada so uma vez)
+cp -f /opt/criativos-seed/criativos/AGENDA.md "$D/AGENDA.md"
+[ -f "$D/VAGAS.md" ] || cp /opt/criativos-seed/criativos/VAGAS.md "$D/VAGAS.md"
+# skills/ e templates/ sao "codigo": a versao da imagem prevalece. Se o volume tiver algo diferente
+# (ex.: o Hermes editou a skill), guarda um backup antes de sobrescrever.
+for sub in skills templates; do
+  if ! diff -rq "/opt/criativos-seed/criativos/$sub" "$D/$sub" >/dev/null 2>&1; then
+    B="$D/.backup/$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$B" && cp -r "$D/$sub" "$B/" && echo "[criativos] $sub diferente da imagem: backup em $B/$sub"
+    cp -r /opt/criativos-seed/criativos/$sub/. "$D/$sub/"
+  fi
+done
+# logo de exemplo so se o cliente-exemplo ainda nao tiver um
+[ -f "$D/clientes/cliente-exemplo/logo.png" ] || cp /opt/criativos-seed/logo-exemplo.png "$D/clientes/cliente-exemplo/logo.png"
+chown -R hermes:hermes "$D"
+# config do rclone sempre do hermes (se algum comando como root renovar o token, ele regrava como root)
+[ -d /opt/data/.config ] && chown -R hermes:hermes /opt/data/.config
+
+CFG=/opt/data/config.yaml
+if [ -f "$CFG" ] && ! grep -q "/opt/data/criativos/skills" "$CFG"; then
+  cp -p "$CFG" "$CFG.bak-criativos"
+  if /usr/local/bin/hx config set skills.external_dirs '["/opt/data/criativos/skills"]'
+  then echo "[criativos] skills.external_dirs atualizado"; else echo "[criativos] aviso: nao consegui editar $CFG; backup em $CFG.bak-criativos"; cp -p "$CFG.bak-criativos" "$CFG"; fi
+  chown hermes:hermes "$CFG" "$CFG.bak-criativos"
+  chmod 640 "$CFG" "$CFG.bak-criativos"
+fi
+exit 0

@@ -1,0 +1,23 @@
+#!/bin/sh
+# drive-conectar: cria o remote "gdrive" do rclone para o usuario hermes.
+# Uso (no terminal do container, no Coolify):  drive-conectar
+# Antes, no seu Windows:  rclone authorize "drive"   -> copie o token JSON que ele imprimir.
+set -eu
+export HOME=/opt/data
+CONF=/opt/data/.config/rclone/rclone.conf
+mkdir -p "$(dirname "$CONF")"
+echo "Cole o token JSON gerado pelo 'rclone authorize \"drive\"' (uma linha) e aperte Enter:"
+stty -echo 2>/dev/null || true
+read -r TOKEN
+stty echo 2>/dev/null || true
+echo
+case "$TOKEN" in \{*access_token*\}) ;; *) echo "Isso não parece o token JSON do rclone. Nada foi gravado."; exit 1 ;; esac
+rclone --config "$CONF" config create gdrive drive scope=drive token="$TOKEN" --non-interactive >/dev/null
+chown -R hermes:hermes /opt/data/.config 2>/dev/null || true
+chmod 600 "$CONF"
+echo "Remote gdrive criado em $CONF. Testando..."
+if /command/s6-setuidgid hermes env HOME=/opt/data rclone --config "$CONF" lsd gdrive: --max-depth 1 >/dev/null 2>&1; then
+  echo "OK: o Hermes já consegue acessar o seu Google Drive."
+else
+  echo "ERRO: o remote foi criado mas o teste falhou. Rode: rclone --config $CONF lsd gdrive:"
+fi

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="{{FONTES_URL}}" rel="stylesheet">
+<style>
+  :root {
+    --fundo: {{COR_FUNDO}};
+    --d1: {{COR_DESTAQUE_1}};   /* verde-limão */
+    --d2: {{COR_DESTAQUE_2}};   /* laranja */
+    --txt: {{COR_TEXTO}};
+    --s: 1;                      /* escala de texto (auto-ajuste) */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; position: relative;
+         background: var(--fundo); color: var(--txt);
+         font-family: '{{FONTE_TEXTO}}', sans-serif; }
+
+  /* textura e vinheta */
+  .textura { position: absolute; inset: 0; opacity: .10;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .vinheta { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 40% 35%, rgba(255,255,255,.018), transparent 60%),
+                radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.6)); }
+  .decor { position: absolute; inset: 0; pointer-events: none; }
+
+  /* topo */
+  .logo { position: absolute; top: 54px; left: 44px; height: 128px; }
+  .pagina { position: absolute; top: 34px; right: 66px; font-family: '{{FONTE_TITULO}}', sans-serif;
+            font-size: 56px; letter-spacing: 1px; color: var(--txt); }
+  .pagina b { color: var(--d2); font-weight: 400; }
+
+  /* conteúdo */
+  #conteudo { position: absolute; left: 80px; right: 100px; top: 232px; }
+  #conteudo > * + * { margin-top: var(--g, 0px); }   /* sobra vertical distribuída entre os blocos */
+  /* 1ª linha: título à esquerda, ícone à direita (em fluxo: nunca sobrepõe o texto) */
+  .linha1 { display: flex; align-items: center; gap: 24px; }
+  .linha1 .cabeca { flex: 1 1 auto; min-width: 0; }
+  /* ícone gerado pela IA (fundo preto some com o blend) */
+  .icone { flex: 0 0 auto; width: calc(300px * var(--si, 1)); height: calc(300px * var(--si, 1));
+           margin-right: -40px; object-fit: contain; mix-blend-mode: screen; }
+  .tag { display: inline-block; white-space: nowrap; margin-bottom: calc(26px * var(--s));
+         font-weight: 800; font-size: calc(40px * var(--s)); letter-spacing: .26em;
+         padding: calc(16px * var(--s)) 44px; color: var(--d1);
+         border: 3px solid var(--d2); border-radius: 14px; background: var(--fundo);
+         box-shadow: 0 0 14px rgba(255,138,31,.55), inset 0 0 10px rgba(255,138,31,.25); }
+  .tag.branca { color: var(--txt); }
+  h1 { font-family: '{{FONTE_TITULO}}', sans-serif; font-weight: 400; text-transform: uppercase;
+       font-size: calc(132px * var(--s)); line-height: 1.04; letter-spacing: -.5px;
+       margin-bottom: calc(26px * var(--s)); }
+  .capa h1 { font-size: calc(150px * var(--s)); }
+  h2 { font-family: '{{FONTE_TITULO}}', sans-serif; font-weight: 400; text-transform: uppercase;
+       font-size: calc(88px * var(--s)); line-height: 1.02; margin-bottom: calc(34px * var(--s)); }
+  .v { color: var(--d1); }
+  .l { color: var(--d2); }
+  .texto, .nota { position: relative; padding-left: 40px; font-size: calc(44px * var(--s));
+       line-height: 1.22; margin-bottom: calc(36px * var(--s)); }
+  .texto::before, .nota::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
+       width: 8px; border-radius: 2px; background: var(--d2); }
+  .nota.verde::before { background: var(--d1); }
+  .texto .v, .texto .l, .nota .v, .nota .l, .lista .v, .lista .l { font-weight: 700; }
+
+  .citacao { position: relative; border: 4px solid var(--d1); border-radius: 40px; background: var(--fundo);
+       padding: calc(40px * var(--s)) 56px calc(44px * var(--s)) 76px; margin: calc(20px * var(--s)) 0 calc(56px * var(--s));
+       font-weight: 800; font-style: italic; font-size: calc(62px * var(--s)); line-height: 1.12;
+       box-shadow: 0 0 22px rgba(168,224,58,.55), inset 0 0 14px rgba(168,224,58,.25); }
+  .citacao::before { content: "\201C"; position: absolute; left: 22px; top: calc(14px * var(--s));
+       font-size: calc(110px * var(--s)); color: var(--d2); font-style: normal; line-height: 1; }
+  .citacao::after { content: "\201D"; position: absolute; right: 30px; bottom: calc(-34px * var(--s));
+       font-size: calc(110px * var(--s)); color: var(--d2); font-style: normal; line-height: 1; }
+  .citacao .rabo { position: absolute; left: 70px; bottom: -42px; width: 0; height: 0;
+       border-left: 4px solid var(--d1); }
+
+  .lista { position: relative; padding-left: 40px; margin-bottom: calc(36px * var(--s)); }
+  .lista::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 8px;
+       border-radius: 2px; background: var(--d2); }
+  .lista li { list-style: none; display: flex; gap: 26px; align-items: flex-start;
+       font-size: calc(44px * var(--s)); line-height: 1.2; margin-bottom: calc(22px * var(--s)); }
+  .lista li:last-child { margin-bottom: 0; }
+  .check { flex: 0 0 auto; width: calc(52px * var(--s)); height: calc(52px * var(--s)); margin-top: 2px;
+       border: 4px solid var(--d1); border-radius: 10px; position: relative;
+       box-shadow: 0 0 10px rgba(168,224,58,.5); }
+  .check::after { content: ""; position: absolute; left: 30%; top: 12%; width: 28%; height: 52%;
+       border: solid var(--d1); border-width: 0 6px 6px 0; transform: rotate(45deg); }
+
+  .passos { margin: calc(10px * var(--s)) 0 calc(40px * var(--s)); }
+  .passos li { list-style: none; display: flex; align-items: center; gap: 40px;
+       font-size: calc(54px * var(--s)); font-weight: 700; line-height: 1.1; margin-bottom: calc(26px * var(--s)); }
+  .num { flex: 0 0 auto; width: calc(96px * var(--s)); height: calc(96px * var(--s)); display: grid; place-items: center;
+       border: 4px solid var(--d1); border-radius: 22px; font-size: calc(58px * var(--s)); font-weight: 800;
+       box-shadow: 0 0 14px rgba(168,224,58,.55), inset 0 0 10px rgba(168,224,58,.2); }
+  .passos li:nth-child(2n) .num { border-color: var(--d2);
+       box-shadow: 0 0 14px rgba(255,138,31,.55), inset 0 0 10px rgba(255,138,31,.2); }
+
+  /* rodapé */
+  .deslize { position: absolute; left: 190px; bottom: 54px; font-weight: 700; font-size: 40px; color: var(--d1); }
+  .deslize b { color: var(--d2); font-weight: 400; margin-left: 18px; }
+  .cta { position: absolute; left: 188px; bottom: 36px; display: flex; align-items: center; gap: 22px;
+       padding: 22px 46px; border: 3px solid var(--d2); border-radius: 18px; background: var(--fundo);
+       font-weight: 800; font-size: 40px; letter-spacing: .14em; text-transform: uppercase;
+       box-shadow: 0 0 16px rgba(255,138,31,.6), inset 0 0 10px rgba(255,138,31,.25); }
+  .cta .ok { width: 54px; height: 54px; border: 4px solid var(--d1); border-radius: 50%; position: relative; }
+  .cta .ok::after { content: ""; position: absolute; left: 34%; top: 16%; width: 26%; height: 50%;
+       border: solid var(--d1); border-width: 0 6px 6px 0; transform: rotate(45deg); }
+</style></head>
+<body class="{{CLASSES}}">
+  <div class="textura"></div><div class="vinheta"></div>
+  <svg class="decor" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <pattern id="pontosL" width="27" height="27" patternUnits="userSpaceOnUse" patternTransform="translate(816 142)"><circle cx="13.5" cy="13.5" r="3.3" fill="var(--d2)"/></pattern>
+      <pattern id="pontosV" width="27" height="27" patternUnits="userSpaceOnUse" patternTransform="translate(48 1200)"><circle cx="13.5" cy="13.5" r="3.3" fill="var(--d1)"/></pattern>
+    </defs>
+    <!-- pontilhados -->
+    <rect x="816" y="142" width="108" height="108" fill="url(#pontosL)"/>
+    <rect x="48" y="1200" width="108" height="108" fill="url(#pontosV)"/>
+    <!-- diagonal superior direita -->
+    <line x1="810" y1="0" x2="1080" y2="260" stroke="var(--d2)" stroke-width="2" opacity=".9" filter="url(#glow)"/>
+    <!-- zigue-zague da direita -->
+    <polyline points="1080,800 925,930 1030,1000 700,1350" fill="none" stroke="var(--d1)" stroke-width="3" opacity=".85" filter="url(#glow)"/>
+    <polyline points="1080,850 990,930 1080,990" fill="none" stroke="var(--d1)" stroke-width="2.5" opacity=".7" filter="url(#glow)"/>
+    <line x1="1080" y1="1050" x2="770" y2="1350" stroke="var(--d2)" stroke-width="2.5" opacity=".9" filter="url(#glow)"/>
+    <!-- hachura inferior direita -->
+    <g stroke="var(--d2)" stroke-width="2" opacity=".75">
+      <line x1="1080" y1="1240" x2="970" y2="1350"/><line x1="1080" y1="1262" x2="992" y2="1350"/>
+      <line x1="1080" y1="1284" x2="1014" y2="1350"/><line x1="1080" y1="1306" x2="1036" y2="1350"/>
+      <line x1="1080" y1="1328" x2="1058" y2="1350"/>
+    </g>
+  </svg>
+
+  <img class="logo" src="{{LOGO}}">
+  <div class="pagina">{{PAGINA}}<b>/</b>{{TOTAL}}</div>
+  {{ICONE_HTML}}
+  <div id="conteudo">{{CONTEUDO}}</div>
+  {{RODAPE_HTML}}
+
+<script>
+  // auto-ajuste: reduz a escala do texto até o conteúdo caber acima do rodapé
+  // auto-ajuste nos dois sentidos: o texto cresce até preencher a lâmina (como no modelo)
+  // e encolhe se não couber; nunca deixa palavra estourar na horizontal.
+  window.__ajustar = function (limite) {
+    const el = document.getElementById('conteudo');
+    const raiz = document.documentElement;
+    const set = s => { raiz.style.setProperty('--s', s); raiz.style.setProperty('--si', Math.min(s, 1.15)); };
+    const fundo = () => el.getBoundingClientRect().bottom;
+    const largo = () => Array.from(el.querySelectorAll('h1, h2, .tag, .citacao, .texto, .nota, .lista li, .passos li'))
+                         .some(e => e.scrollWidth > e.clientWidth + 2);
+    const cabe = () => fundo() <= limite && !largo();
+    let s = 1; set(s);
+    if (!cabe()) {
+      while (!cabe() && s > 0.6) { s = +(s - 0.03).toFixed(2); set(s); }
+    } else {
+      while (s < 1.5) { const t = +(s + 0.03).toFixed(2); set(t); if (!cabe()) { set(s); break; } s = t; }
+    }
+    // sobra vertical: distribui entre os blocos (até 80px por intervalo)
+    const n = el.children.length;
+    const sobra = limite - fundo();
+    let g = 0;
+    if (n > 1 && sobra > 0) { g = Math.min(sobra / (n - 1), 140); el.style.setProperty('--g', g + 'px'); }
+    const resto = limite - fundo();
+    if (resto > 20) el.style.top = (el.offsetTop + resto / 2) + 'px';   // centraliza o que ainda sobrar
+    return { escala: s, base: Math.round(fundo()), largo: largo() };
+  };
+</script>
+</body></html>

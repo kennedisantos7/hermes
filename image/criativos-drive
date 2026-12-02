@@ -1,0 +1,156 @@
+#!/opt/criativos-venv/bin/python
+"""criativos-drive — envio de uma peça para o Google Drive com tentativas e fila de reenvio.
+
+  criativos-drive enviar <pasta de saída> "<destino gdrive:...>"   envia; se o Drive bloquear, entra na fila
+  criativos-drive reenviar                                         reenvia a fila (o vigia chama a cada 15 min)
+  criativos-drive fila                                             mostra o que está esperando
+  criativos-drive sincronizar                                      manda ao Drive as peças dos últimos 3 dias que
+                                                                   mudaram (o vigia chama a cada 30 min: rede de segurança)
+
+O Google às vezes devolve 403/429 (limite de requisições) por um tempo: aí a peça fica em
+~/criativos/uso/drive-pendente.json e o vigia tenta de novo sozinho por até 6 horas.
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+HOME = pathlib.Path(os.environ.get("HOME", "/opt/data"))
+BASE = pathlib.Path(os.environ.get("CRIATIVOS_DIR", HOME / "criativos"))
+FILA = BASE / "uso" / "drive-pendente.json"
+ALERTAS = BASE / "uso" / "alertas.jsonl"
+FILTROS = ["--exclude", "folha*.jpg", "--exclude", ".render*.json"]
+DESISTIR_HORAS = 6
+
+
+def agora():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def ler_fila():
+    try:
+        return json.loads(FILA.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def gravar_fila(f):
+    FILA.parent.mkdir(parents=True, exist_ok=True)
+    FILA.write_text(json.dumps(f, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def copiar(pasta, destino, conferir=True):
+    """True se tudo chegou (copy + check opcional)"""
+    base = ["rclone", "--tpslimit", "1" if conferir else "2", "--retries", "4", "--low-level-retries", "15"]
+    r = subprocess.run(base + ["copy", pasta, destino, *FILTROS], capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0:
+        print((r.stderr or r.stdout).strip().splitlines()[-1:] or ["erro no rclone"], file=sys.stderr)
+        return False
+    if not conferir:
+        return True
+    c = subprocess.run(base + ["check", pasta, destino, "--one-way", *FILTROS], capture_output=True, text=True, timeout=600)
+    return c.returncode == 0
+
+
+def enviar(pasta, destino):
+    pasta = str(pathlib.Path(os.path.expanduser(pasta)).resolve())
+    if not os.path.isdir(pasta):
+        sys.exit(f"ERRO: pasta não existe: {pasta}")
+    for tentativa in range(2):
+        if copiar(pasta, destino):
+            print(f"OK: enviado para {destino}")
+            return 0
+        if tentativa == 0:
+            time.sleep(90)
+    f = [x for x in ler_fila() if x["pasta"] != pasta]
+    f.append({"pasta": pasta, "destino": destino, "desde": agora(), "tentativas": 2})
+    gravar_fila(f)
+    print(f"PENDENTE: o Drive bloqueou agora (limite de requisições). A peça entrou na fila e será reenviada "
+          f"sozinha a cada 15 min por até {DESISTIR_HORAS} h. Não precisa fazer de novo.")
+    return 0
+
+
+def reenviar():
+    f, resta = ler_fila(), []
+    for x in f:
+        if not os.path.isdir(x["pasta"]):
+            continue
+        if copiar(x["pasta"], x["destino"]):
+            print(f"OK (fila): {x['pasta']} -> {x['destino']}")
+            continue
+        x["tentativas"] = x.get("tentativas", 0) + 1
+        idade_h = (datetime.now().astimezone() - datetime.fromisoformat(x["desde"])).total_seconds() / 3600
+        if idade_h > DESISTIR_HORAS:
+            with open(ALERTAS, "a", encoding="utf-8") as a:
+                a.write(json.dumps({"ts": agora(), "nivel": "DRIVE", "motivo": f"envio ao Drive falhou por {DESISTIR_HORAS} h: {x['pasta']}",
+                                    "acao": "rode: criativos-drive enviar <pasta> <destino>"}, ensure_ascii=False) + "\n")
+            continue
+        resta.append(x)
+    gravar_fila(resta)
+    return 0
+
+
+def sincronizar(dias=3):
+    """rede de segurança: toda pasta de saída recente vai para gdrive:<drive_pasta>/<AAAA-MM>/<pasta>"""
+    trava = BASE / "uso" / "drive-sync.lock"
+    if trava.exists() and time.time() - trava.stat().st_mtime < 3 * 3600:
+        return 0              # outra sincronização ainda rodando
+    trava.write_text(agora(), encoding="utf-8")
+    try:
+        return _sincronizar(dias)
+    finally:
+        trava.unlink(missing_ok=True)
+
+
+def _sincronizar(dias):
+    limite = time.time() - dias * 86400
+    for brand in sorted((BASE / "clientes").glob("*/brand.json")):
+        try:
+            b = json.loads(brand.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if not b.get("drive_pasta"):
+            continue
+        saida = BASE / "saida" / brand.parent.name
+        recentes = []
+        for d in sorted(saida.iterdir()) if saida.is_dir() else []:
+            arqs = [f for f in d.iterdir() if f.is_file()] if d.is_dir() else []
+            if arqs and any(f.suffix == ".png" for f in arqs) and max(f.stat().st_mtime for f in arqs) >= limite:
+                recentes.append(d)
+        if not recentes:
+            continue
+        # onde cada peça já está no Drive (qualquer mês), para não duplicar em outra pasta de mês
+        ja = {}
+        r = subprocess.run(["rclone", "lsf", f"gdrive:{b['drive_pasta']}", "--dirs-only", "--max-depth", "2", "--tpslimit", "1"],
+                           capture_output=True, text=True, timeout=300)
+        if r.returncode != 0:
+            continue
+        for linha in r.stdout.splitlines():
+            partes = linha.strip("/").split("/")
+            if len(partes) == 2:
+                ja.setdefault(partes[1], partes[0])
+        for d in recentes:
+            mes = ja.get(d.name) or (d.name[:7] if len(d.name) >= 7 and d.name[4] == "-" else datetime.now().strftime("%Y-%m"))
+            destino = f"gdrive:{b['drive_pasta']}/{mes}/{d.name}"
+            if any(x["pasta"] == str(d) for x in ler_fila()):
+                continue
+            if not copiar(str(d), destino, conferir=False):
+                f = ler_fila(); f.append({"pasta": str(d), "destino": destino, "desde": agora(), "tentativas": 1}); gravar_fila(f)
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["enviar"] and len(a) == 3:
+        sys.exit(enviar(a[1], a[2]))
+    if a[:1] == ["sincronizar"]:
+        sys.exit(sincronizar())
+    if a[:1] == ["reenviar"]:
+        sys.exit(reenviar())
+    if a[:1] == ["fila"]:
+        print(json.dumps(ler_fila(), ensure_ascii=False, indent=1) if ler_fila() else "fila vazia")
+        sys.exit(0)
+    sys.exit(__doc__)

@@ -1,0 +1,19 @@
+{
+  "_sobre": "Limites das rotinas automáticas (criativos-cota) e gatilhos do vigia (seguranca). Pedidos diretos do Kennidi não são bloqueados pela cota, só avisados acima de avisar_manual_pct.",
+  "dias_antes": 2,
+  "pausar_automatico_sessao_pct": 80,
+  "pausar_automatico_semanal_pct": 75,
+  "avisar_manual_pct": 95,
+  "max_pecas_automaticas_por_dia": 20,
+  "seguranca": {
+    "max_imagens_por_hora": 100,
+    "max_pecas_por_hora": 20,
+    "max_renders_mesma_peca": 8,
+    "max_minutos_por_execucao": 30,
+    "max_salto_sessao_pct_30min": 50,
+    "max_execucoes_job_por_dia": 3,
+    "max_jobs": 40,
+    "janela_inicio": 6,
+    "janela_fim": 8
+  }
+}

@@ -1,0 +1,213 @@
+#!/opt/criativos-venv/bin/python
+"""criativos-cota — fila D-2 e controle da cota do ChatGPT (Codex).
+
+  criativos-cota fila <cliente>      peças a produzir hoje (post em até N dias + atrasadas), já checando a cota
+  criativos-cota status              cota atual (sessão 5h e semanal) e se as rotinas automáticas podem rodar
+  criativos-cota registrar <cliente> <pasta-ou-arquivo> [--auto]
+                                     anota a peça produzida e a cota depois dela (~/criativos/uso/AAAA-MM.jsonl)
+  criativos-cota seguranca           estado do disjuntor e últimos alertas do vigia
+  criativos-cota liberar             desliga o disjuntor (SÓ com pedido explícito do Kennidi; 15 min após o disparo)
+
+Limites em ~/criativos/limites.json. A cota vem de `hermes usage --json` (cache de 5 minutos).
+"""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+from datetime import date, datetime, timedelta
+
+HOME = pathlib.Path(os.environ.get("HOME", "/opt/data"))
+BASE = pathlib.Path(os.environ.get("CRIATIVOS_DIR", HOME / "criativos"))
+USO = BASE / "uso"
+PADRAO = {"dias_antes": 2, "pausar_automatico_sessao_pct": 80, "pausar_automatico_semanal_pct": 75,
+          "avisar_manual_pct": 95, "max_pecas_automaticas_por_dia": 20}
+
+
+def limites():
+    try:
+        return {**PADRAO, **json.loads((BASE / "limites.json").read_text(encoding="utf-8"))}
+    except Exception:  # noqa: BLE001
+        return dict(PADRAO)
+
+
+def cota(fresca=False):
+    USO.mkdir(parents=True, exist_ok=True)
+    cache = USO / "cota-cache.json"
+    if not fresca and cache.exists() and time.time() - cache.stat().st_mtime < 300:
+        try:
+            return json.loads(cache.read_text())
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        r = subprocess.run(["/opt/hermes/.venv/bin/hermes", "usage", "--json"], capture_output=True, text=True,
+                           timeout=60, env={**os.environ, "HOME": str(HOME)})
+        dados = json.loads(r.stdout[r.stdout.index("{"):])
+    except Exception as e:  # noqa: BLE001
+        dados = {"erro": f"não consegui ler a cota: {e}", "windows": []}
+    out = {"plano": dados.get("plan"), "lido_em": datetime.now().astimezone().isoformat(timespec="seconds"),
+           "erro": dados.get("erro") or dados.get("unavailable_reason"), "janelas": {}, "detalhes": dados.get("details") or []}
+    for w in dados.get("windows", []):
+        chave = "sessao" if w.get("label", "").lower().startswith("sess") else "semanal" if w.get("label", "").lower().startswith("week") else w.get("label")
+        out["janelas"][chave] = {"usado_pct": w.get("used_percent"), "renova_em": w.get("resets_at")}
+    cache.write_text(json.dumps(out, ensure_ascii=False))
+    return out
+
+
+def pode_automatico(c, lim):
+    s = (c["janelas"].get("sessao") or {}).get("usado_pct")
+    w = (c["janelas"].get("semanal") or {}).get("usado_pct")
+    if s is not None and s >= lim["pausar_automatico_sessao_pct"]:
+        return False, f"sessão de 5h em {s:.0f}% (limite das rotinas: {lim['pausar_automatico_sessao_pct']}%), renova {c['janelas']['sessao']['renova_em']}"
+    if w is not None and w >= lim["pausar_automatico_semanal_pct"]:
+        return False, f"cota semanal em {w:.0f}% (limite das rotinas: {lim['pausar_automatico_semanal_pct']}%, o resto fica para pedidos do Kennidi), renova {c['janelas']['semanal']['renova_em']}"
+    hoje = pecas_hoje(auto=True)
+    if hoje >= lim["max_pecas_automaticas_por_dia"]:
+        return False, f"{hoje} peças automáticas hoje (teto diário: {lim['max_pecas_automaticas_por_dia']})"
+    return True, "ok"
+
+
+def registros(mes=None):
+    arq = USO / f"{mes or date.today():%Y-%m}.jsonl"
+    if not arq.exists():
+        return []
+    return [json.loads(l) for l in arq.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def pecas_hoje(auto=None):
+    h = date.today().isoformat()
+    return sum(1 for r in registros() if r.get("ts", "").startswith(h) and (auto is None or r.get("auto") == auto))
+
+
+def tabela_cronograma(slug):
+    linhas = (BASE / "clientes" / slug / "cronograma.md").read_text(encoding="utf-8").splitlines()
+    cab, rows = None, []
+    for l in (x.strip() for x in linhas):
+        if not l.startswith("|"):
+            if cab and rows:
+                break
+            continue
+        cels = [c.strip() for c in l.strip("|").split("|")]
+        if cab is None:
+            cab = cels
+        elif set("".join(cels)) <= set("-: "):
+            continue
+        else:
+            rows.append(dict(zip(cab, cels)))
+    return rows
+
+
+def cmd_fila(slug):
+    lim = limites()
+    hoje = date.today()
+    limite_data = hoje + timedelta(days=int(lim["dias_antes"]))
+    itens = []
+    for r in tabela_cronograma(slug):
+        if not (r.get("Status") or "").lower().startswith("pend") or "reel" in (r.get("Formato") or "").lower():
+            continue
+        try:
+            d = date.fromisoformat(r.get("Data", "")[:10])
+        except ValueError:
+            continue
+        if d <= limite_data:
+            itens.append((d, r))
+    if not itens:
+        print(f"NADA: nenhuma peça de {slug} com post até {limite_data:%d/%m} (regra: criar {lim['dias_antes']} dias antes).")
+        return 0
+    dj = BASE / "uso" / "disjuntor.json"
+    if dj.exists():
+        info = json.loads(dj.read_text(encoding="utf-8"))
+        print(f"PAUSADO: disjuntor de segurança desde {info.get('desde')} ({info.get('motivo')}). "
+              f"{len(itens)} peça(s) ficam pendentes. Só o Kennidi pode liberar.")
+        return 3
+    ok, motivo = pode_automatico(cota(), lim)
+    if not ok:
+        print(f"PAUSADO: {motivo}. {len(itens)} peça(s) de {slug} ficam pendentes e serão feitas na próxima rotina.")
+        return 3
+    print(f"PRODUZIR {len(itens)} peça(s) de {slug}, nesta ordem:")
+    for d, r in sorted(itens, key=lambda x: x[0]):
+        atraso = " (ATRASADA: post em menos de 2 dias)" if d < limite_data else ""
+        print(f"- {d.isoformat()} | {r.get('Formato', '')} | {r.get('Série', '')} | {r.get('Tema', '')}{atraso}")
+    print("Depois de cada peça: criativos-cota registrar", slug, "<pasta de saída> --auto")
+    return 0
+
+
+def cmd_status():
+    lim = limites()
+    c = cota(fresca=True)
+    ok, motivo = pode_automatico(c, lim)
+    print(json.dumps({"cota": c, "limites": lim, "rotinas_podem_rodar": ok, "motivo": motivo,
+                      "pecas_hoje": pecas_hoje(), "pecas_automaticas_hoje": pecas_hoje(auto=True)}, ensure_ascii=False, indent=2))
+    s = (c["janelas"].get("sessao") or {}).get("usado_pct") or 0
+    w = (c["janelas"].get("semanal") or {}).get("usado_pct") or 0
+    if max(s, w) >= lim["avisar_manual_pct"]:
+        print(f"AVISO: cota quase no fim (sessão {s:.0f}%, semana {w:.0f}%). Avise o Kennidi antes de produzir.")
+    return 0
+
+
+def cmd_registrar(slug, alvo, auto):
+    p = pathlib.Path(os.path.expanduser(alvo))
+    imagens = len(list(p.glob("*.png"))) if p.is_dir() else 1
+    c = cota(fresca=True)
+    USO.mkdir(parents=True, exist_ok=True)
+    reg = {"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "cliente": slug, "peca": p.name,
+           "imagens": imagens, "auto": auto,
+           "sessao_pct": (c["janelas"].get("sessao") or {}).get("usado_pct"),
+           "semanal_pct": (c["janelas"].get("semanal") or {}).get("usado_pct")}
+    with open(USO / f"{date.today():%Y-%m}.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+    print(f"registrado: {slug} {p.name} ({imagens} imagens) · sessão {reg['sessao_pct']}% · semana {reg['semanal_pct']}%")
+    return 0
+
+
+def cmd_seguranca():
+    dj = USO / "disjuntor.json"
+    print("DISJUNTOR:", dj.read_text(encoding="utf-8") if dj.exists() else "desligado (tudo normal)")
+    al = USO / "alertas.jsonl"
+    linhas = al.read_text(encoding="utf-8").splitlines()[-10:] if al.exists() else []
+    print("Últimos alertas:" if linhas else "Nenhum alerta registrado.")
+    for l in linhas:
+        print(" ", l)
+    return 0
+
+
+def cmd_liberar():
+    """Só use quando o Kennidi pedir explicitamente. Exige 15 min desde o disparo."""
+    dj = USO / "disjuntor.json"
+    if not dj.exists():
+        print("O disjuntor já está desligado.")
+        return 0
+    info = json.loads(dj.read_text(encoding="utf-8"))
+    desde = datetime.fromisoformat(info["desde"])
+    espera = 900 - (datetime.now().astimezone() - desde).total_seconds()
+    if espera > 0:
+        print(f"Ainda não: o disjuntor só pode ser liberado 15 min após o disparo (faltam {int(espera / 60) + 1} min). Motivo: {info.get('motivo')}")
+        return 4
+    for jid in info.get("jobs_pausados", []):
+        subprocess.run(["/opt/hermes/.venv/bin/hermes", "cron", "resume", jid], capture_output=True, timeout=60,
+                       env={**os.environ, "HOME": str(HOME)})
+    dj.unlink()
+    with open(USO / "alertas.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": datetime.now().astimezone().isoformat(timespec="seconds"), "nivel": "LIBERADO",
+                            "motivo": f"disjuntor liberado (era: {info.get('motivo')})",
+                            "acao": f"{len(info.get('jobs_pausados', []))} rotina(s) retomada(s)"}, ensure_ascii=False) + "\n")
+    print(f"Disjuntor liberado; {len(info.get('jobs_pausados', []))} rotina(s) retomada(s).")
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__); sys.exit(0)
+    if a[0] == "fila" and len(a) >= 2:
+        sys.exit(cmd_fila(a[1]))
+    if a[0] == "status":
+        sys.exit(cmd_status())
+    if a[0] == "registrar" and len(a) >= 3:
+        sys.exit(cmd_registrar(a[1], a[2], "--auto" in a))
+    if a[0] == "seguranca":
+        sys.exit(cmd_seguranca())
+    if a[0] == "liberar":
+        sys.exit(cmd_liberar())
+    print(__doc__); sys.exit(1)

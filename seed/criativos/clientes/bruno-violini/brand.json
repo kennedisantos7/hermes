@@ -1,0 +1,23 @@
+{
+  "nome": "Bruno Violini · English Teacher",
+  "instagram": "@teacher.brunoviolini",
+  "logo": "logo-escuro.png",
+  "logo_fundo_escuro": "logo-escuro.png",
+  "formato_feed": "carrossel",
+  "drive_pasta": "Clientes e Projetos/Bruno Violini/Criativos",
+  "drive_entrada": "Clientes e Projetos/Bruno Violini/Hermes - Entrada",
+  "template_carrossel": "carrossel-neon-1080x1350.html",
+  "cor_fundo": "#0B0B0B",
+  "cor_destaque_1": "#A8E03A",
+  "cor_destaque_2": "#FF8A1F",
+  "cor_texto": "#FFFFFF",
+  "cor_primaria": "#A8E03A",
+  "cor_secundaria": "#FF8A1F",
+  "fonte_titulo": "Anton",
+  "fonte_texto": "Lexend",
+  "manual_oficial": {
+    "fontes": "Poppins (títulos) e Lato (textos)",
+    "paleta": ["#c57f30", "#b4762f", "#7d582e", "#446c34", "#708134", "#707630"],
+    "obs": "O feed atual usa a versão neon (modelo aprovado em 21/11/2026): fundo preto, verde-limão e laranja vivos, título condensado."
+  }
+}

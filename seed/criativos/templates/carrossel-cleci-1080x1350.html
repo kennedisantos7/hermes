@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Template CLECI PERSONALIZA (padrão dos 4 modelos do Drive, 24/11/2026): fundo claro com curvas azul/vermelho nos cantos,
+     monograma CP em marca-d'água, logo centralizada no topo, título Outfit forte com destaque azul e filete vermelho,
+     foto real do produto (kit do site), benefícios com ícones lineares e barra azul do WhatsApp com numeração "02".
+     Tema "black" (opcional, só campanha Black Friday): fundo preto, logo branca, foto em cartão branco. -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --s: 1; --ih: 470px;
+    --azul: #1541FC; --azul2: #1034D3; --verm: #FE0000; --graf: #1A1C1C; --cinza: #444657; --linha: #C4C5DA;
+    --fundo: #F5F5F5; --wpp: #25D366; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; position: relative; font-family: 'Nunito', sans-serif;
+         background: radial-gradient(ellipse at 50% 42%, #FFFFFF 0%, #F7F7F9 55%, #EEEFF3 100%); color: var(--graf); }
+  body.black { background: radial-gradient(ellipse at 50% 108%, rgba(254,0,0,.30) 0%, transparent 46%),
+                           radial-gradient(ellipse at 50% 18%, rgba(21,65,252,.22) 0%, transparent 52%),
+                           linear-gradient(#0A0A0D, #050506); color: #fff; }
+  /* elementos de Black Friday (só no tema black) */
+  .bf { display: none; }
+  body.black .bf { display: block; }
+  .bf-texto { position: absolute; left: -30px; right: -30px; top: 600px; text-align: center; font-family: 'Outfit', sans-serif;
+              font-weight: 900; font-size: 330px; line-height: .86; letter-spacing: -8px; color: transparent;
+              -webkit-text-stroke: 3px rgba(255,255,255,.075); transform: rotate(-7deg); pointer-events: none; }
+  .bf-fita { position: absolute; top: 92px; right: -168px; width: 640px; transform: rotate(38deg); background: var(--verm);
+             color: #0A0A0D; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 25px; letter-spacing: .14em;
+             white-space: nowrap; overflow: hidden; padding: 11px 0; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+             border-top: 3px solid #0A0A0D; border-bottom: 3px solid #0A0A0D; outline: 2px solid var(--verm); }
+  .bf-grade { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+              background-image: radial-gradient(rgba(255,255,255,.06) 1.2px, transparent 1.2px); background-size: 26px 26px;
+              -webkit-mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 85%); mask-image: radial-gradient(ellipse at 50% 50%, transparent 30%, #000 85%); }
+  body.black .marca-agua { display: none; }
+  body.black .selo { background: var(--verm); border: 3px dashed rgba(255,255,255,.75); outline: 6px solid var(--verm);
+                     box-shadow: 0 0 46px rgba(254,0,0,.55); border-radius: 16px; }
+  body.black h1::after { background: linear-gradient(90deg, var(--verm), #fff 50%, var(--azul)); width: 160px; }
+
+  /* curvas dos cantos e marca-d'água */
+  .curva { position: absolute; width: 470px; height: 340px; pointer-events: none; }
+  .curva.tl { top: 0; left: 0; }
+  .curva.br { right: 0; bottom: 0; transform: rotate(180deg); }
+  .circ { position: absolute; left: -170px; bottom: -170px; width: 420px; height: 420px; border-radius: 50%;
+          border: 34px solid rgba(21,65,252,.05); pointer-events: none; }
+  .marca-agua { position: absolute; top: 70px; right: -120px; width: 560px; height: 560px; object-fit: contain;
+                opacity: .06; filter: grayscale(1); pointer-events: none; }
+  body.black .marca-agua { filter: grayscale(1) brightness(3); opacity: .05; }
+  .marca-agua[src=""] { display: none; }
+
+  /* logo */
+  .logo { position: absolute; top: 52px; left: 0; right: 0; margin: 0 auto; height: 196px; width: 340px; object-fit: contain; }
+  .logo.escura { display: none; }
+  body.black .logo.clara { display: none; } body.black .logo.escura { display: block; }
+
+  /* conteúdo */
+  #conteudo { position: absolute; left: 88px; right: 88px; top: 272px; text-align: center; }
+  #conteudo > * + * { margin-top: var(--g, 0px); }
+  .linha1 { display: block; } .linha1 .icone { display: none; }
+  .tag, .etiqueta { display: inline-flex; align-items: center; gap: 14px; background: #0B0C12; color: #fff;
+         font-family: 'Outfit', sans-serif; font-weight: 800; font-size: calc(30px * var(--s)); letter-spacing: .16em;
+         text-transform: uppercase; padding: 12px 28px; border-radius: 999px; margin-bottom: calc(22px * var(--s)); }
+  .tag::before, .etiqueta::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--verm); }
+  body.black .tag, body.black .etiqueta { background: var(--verm); }
+  body.black .tag::before, body.black .etiqueta::before { background: #fff; }
+  h1 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: calc(94px * var(--s)); line-height: 1.02; letter-spacing: -1.6px; }
+  h1::after { content: ""; display: block; width: 120px; height: 8px; border-radius: 4px; background: var(--verm);
+              margin: calc(24px * var(--s)) auto calc(6px * var(--s)); }
+  h2 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: calc(58px * var(--s)); line-height: 1.08; letter-spacing: -.8px; }
+  .v { color: var(--azul); } .l { color: var(--verm); } .c { color: #8A8CA3; }
+  body.black .v { color: #6F8BFF; }
+  .texto { font-size: calc(38px * var(--s)); line-height: 1.3; color: var(--cinza); }
+  body.black .texto { color: #C9CBDD; }
+  .texto .v, .texto .l { font-weight: 800; }
+  .nota { font-size: calc(27px * var(--s)); line-height: 1.35; color: #6B6E85; }
+  body.black .nota { color: #A9ABC2; }
+  .numero { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: calc(210px * var(--s)); line-height: .9;
+            color: var(--verm); letter-spacing: -4px; }
+  .numero .v { color: var(--graf); } body.black .numero .v { color: #fff; }
+  .selo { display: inline-block; background: var(--verm); color: #fff; font-family: 'Outfit', sans-serif; font-weight: 900;
+          font-size: calc(58px * var(--s)); letter-spacing: -.5px; padding: 10px 34px 12px; border-radius: 22px;
+          transform: rotate(-2.5deg); box-shadow: 0 14px 34px rgba(254,0,0,.25); }
+  .citacao { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: calc(46px * var(--s)); line-height: 1.2; }
+
+  /* foto do produto (kit do site, fundo branco some com multiply) */
+  .ilustracao { display: block; width: 100%; height: var(--ih); object-fit: contain; mix-blend-mode: multiply; }
+  body.black .ilustracao { mix-blend-mode: normal; background: #fff; border-radius: 34px; width: auto; max-width: 100%;
+                           margin-left: auto; margin-right: auto; padding: 22px;
+                           box-shadow: 0 0 0 4px rgba(254,0,0,.85), 0 26px 80px rgba(254,0,0,.35); }
+  body.black .card img { mix-blend-mode: normal; }
+
+  /* benefícios com ícone */
+  .beneficios { display: flex; justify-content: center; align-items: stretch; }
+  .ben { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 18px; text-align: left; }
+  .ben + .ben { border-left: 2px solid #D9DBE6; }
+  body.black .ben + .ben { border-left-color: #2E3142; }
+  .ben svg { flex: 0 0 auto; width: calc(62px * var(--s)); height: calc(62px * var(--s)); color: var(--azul); }
+  body.black .ben svg { color: #6F8BFF; }
+  .ben b { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: calc(30px * var(--s)); line-height: 1.12; }
+
+  /* lista em pílulas (como no modelo de sacolas e tapetes) */
+  .lista { list-style: none; display: flex; flex-direction: column; align-items: center; gap: calc(16px * var(--s)); }
+  .lista li { display: inline-flex; align-items: center; gap: 18px; background: #fff; border: 2px solid var(--azul);
+              border-radius: 999px; padding: 14px 34px 14px 22px; font-family: 'Outfit', sans-serif; font-weight: 700;
+              font-size: calc(34px * var(--s)); color: var(--azul2); text-align: left; }
+  body.black .lista li { background: #12152A; color: #fff; border-color: #3D5CFF; }
+  .lista .check { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; background: var(--azul) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/22px no-repeat; }
+  .passos { list-style: none; display: flex; flex-direction: column; align-items: center; gap: calc(14px * var(--s)); }
+  .passos li { display: flex; align-items: center; gap: 20px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: calc(36px * var(--s)); }
+  .passos .num { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: var(--azul); color: #fff; }
+
+  /* cartões lado a lado (2 produtos) */
+  .cards { display: grid; grid-template-columns: repeat(var(--cols, 2), 1fr); gap: 24px; text-align: left; }
+  .card { position: relative; background: #fff; border: 1.5px solid #E3E4EE; border-radius: 30px; padding: 30px 28px 26px;
+          box-shadow: 0 18px 40px rgba(26,28,28,.07); display: flex; flex-direction: column; }
+  body.black .card { border-color: #fff; }
+  .card h3 { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: calc(44px * var(--s)); line-height: 1.04; color: var(--graf); }
+  .card p { font-size: calc(26px * var(--s)); line-height: 1.3; color: var(--cinza); margin-top: 12px; }
+  .card img { display: block; width: 100%; height: calc(var(--ih) * .62); object-fit: contain; mix-blend-mode: multiply; margin-top: auto; padding-top: 14px; }
+  .card .selo-c { position: absolute; top: -18px; right: 20px; background: var(--verm); color: #fff; font-family: 'Outfit', sans-serif;
+                  font-weight: 900; font-size: 30px; padding: 6px 18px; border-radius: 14px; transform: rotate(3deg); }
+
+  /* rodapé: barra azul do WhatsApp + numeração */
+  .barra { position: absolute; left: 88px; right: 178px; bottom: 58px; height: 82px; border-radius: 999px; background: var(--azul);
+           display: flex; align-items: center; gap: 22px; padding: 0 30px; color: #fff; font-weight: 800; font-size: 26px; white-space: nowrap;
+           box-shadow: 0 14px 30px rgba(21,65,252,.25); }
+  .barra i, .cta .ok { flex: 0 0 auto; width: 44px; height: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z'/%3E%3Cpath d='M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1.2-1.6-2-1-1 .8c-1.2-.5-2.4-1.7-2.9-2.9l.8-1-1-2z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .barra i::after { content: ""; display: block; width: 2px; height: 40px; background: rgba(255,255,255,.55); margin: 2px 0 0 62px; }
+  .barra span { margin-left: 20px; }
+  .barra b { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 31px; letter-spacing: .01em; margin: 0 4px; }
+  .cta::after { content: "{{WHATSAPP}}"; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 29px; letter-spacing: 0;
+                padding-left: 18px; border-left: 2px solid rgba(255,255,255,.6); }
+  .pag { position: absolute; right: 84px; bottom: 76px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 38px; color: var(--graf); }
+  .pag::after { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--verm); margin-top: 4px; }
+  body.black .pag { color: #fff; }
+  body.capa .pag { display: none; }
+  .deslize { display: none; }
+  /* CTA da última lâmina: vira o botão verde do WhatsApp no lugar da barra */
+  body:has(.cta) .barra { display: none; }
+  .cta { position: absolute; left: 88px; right: 178px; bottom: 58px; height: 82px; border-radius: 999px; background: var(--wpp);
+         display: flex; align-items: center; justify-content: center; gap: 18px; color: #fff; font-family: 'Outfit', sans-serif;
+         font-weight: 800; font-size: 34px; letter-spacing: .02em; box-shadow: 0 14px 30px rgba(37,211,102,.3); }
+</style></head>
+<body class="{{CLASSES}}">
+  <svg class="curva tl" viewBox="0 0 470 340" aria-hidden="true">
+    <path d="M0 0 H300 C205 38 92 120 0 238 Z" fill="#1541FC"/>
+    <path d="M326 0 H404 C262 52 118 160 0 330 V266 C104 128 222 44 326 0 Z" fill="#FE0000"/>
+  </svg>
+  <svg class="curva br" viewBox="0 0 470 340" aria-hidden="true">
+    <path d="M0 0 H240 C170 30 80 96 0 190 Z" fill="#FE0000"/>
+    <path d="M262 0 H330 C214 44 100 132 0 270 V214 C86 112 180 38 262 0 Z" fill="#1541FC"/>
+  </svg>
+  <div class="circ"></div>
+  <div class="bf bf-grade"></div>
+  <div class="bf bf-texto">BLACK</div>
+  <div class="bf bf-fita">BLACK FRIDAY ✦ BLACK CLECI ✦ BLACK FRIDAY ✦ BLACK CLECI ✦ BLACK FRIDAY</div>
+  <img class="marca-agua" src="{{ICONE_MARCA}}" alt="">
+  <img class="logo clara" src="{{LOGO_CLARO}}" alt=""><img class="logo escura" src="{{LOGO}}" alt="">
+  {{ICONE_HTML}}
+  <div id="conteudo">{{CONTEUDO}}</div>
+  <div class="barra"><i></i><span>WhatsApp <b>{{WHATSAPP}}</b> · ou link da bio</span></div>
+  <div class="pag">{{PAGINA2}}</div>
+  {{RODAPE_HTML}}
+<script>
+  // corta a margem branca das fotos do kit (o produto ocupa o espaço todo); não mexe em foto sem fundo branco
+  function aparar(img) {
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight; if (!w) return;
+      const k = Math.min(1, 320 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, cw, ch);
+      const d = x.getImageData(0, 0, cw, ch).data;
+      let t = ch, b = -1, l = cw, r = -1;
+      for (let y = 0; y < ch; y++) for (let q = 0; q < cw; q++) {
+        const i = (y * cw + q) * 4;
+        if (d[i + 3] > 12 && (d[i] < 236 || d[i + 1] < 236 || d[i + 2] < 236)) {
+          if (y < t) t = y; if (y > b) b = y; if (q < l) l = q; if (q > r) r = q; }
+      }
+      if (b < 0) return;
+      const pad = 0.025 * Math.max(cw, ch), f = 1 / k;
+      t = Math.max(0, t - pad); l = Math.max(0, l - pad); b = Math.min(ch - 1, b + pad); r = Math.min(cw - 1, r + pad);
+      img.style.objectViewBox = `inset(${Math.round(t * f)}px ${Math.round((cw - 1 - r) * f)}px ${Math.round((ch - 1 - b) * f)}px ${Math.round(l * f)}px)`;
+    } catch (e) { /* sem corte */ }
+  }
+  window.__ajustar = function (limite) {
+    const el = document.getElementById('conteudo');
+    el.querySelectorAll('.ilustracao, .card img').forEach(aparar);
+    const rod = document.querySelector('.cta') || document.querySelector('.barra');   // respiro acima da barra/botão
+    if (rod) limite = Math.min(limite, rod.getBoundingClientRect().top - 34);
+    const raiz = document.documentElement;
+    const temImg = !!el.querySelector('.ilustracao, .card img');
+    let s = 1, ih = 470;
+    const set = () => { raiz.style.setProperty('--s', s); raiz.style.setProperty('--ih', ih + 'px'); };
+    const fundo = () => el.getBoundingClientRect().bottom;
+    const largo = () => Array.from(el.querySelectorAll('h1, h2, .texto, .nota, .lista li, .ben b, .card h3, .numero'))
+                         .some(e => e.scrollWidth > e.clientWidth + 2);
+    const cabe = () => fundo() <= limite && !largo();
+    set();
+    while (!cabe() && temImg && ih > 300) { ih -= 20; set(); }            // primeiro a foto encolhe um pouco
+    while (!cabe() && s > 0.6) { s = +(s - 0.03).toFixed(2); set(); }     // depois o texto
+    if (cabe()) {
+      const maxS = temImg ? 1.12 : 1.6;                                    // lâmina só de texto cresce mais
+      while (s < maxS) { const v = s; s = +(s + 0.03).toFixed(2); set(); if (!cabe()) { s = v; set(); break; } }
+      if (temImg) { while (ih < 780) { ih += 20; set(); if (!cabe()) { ih -= 20; set(); break; } } }   // foto ocupa o resto
+    }
+    const n = el.children.length, sobra = limite - fundo();
+    if (n > 1 && sobra > 0) el.style.setProperty('--g', Math.min(sobra / (n - 1), 56) + 'px');
+    const vazio = Math.round(limite - fundo());
+    if (vazio > 40) el.style.top = (el.offsetTop + vazio * 0.45) + 'px';  // centraliza o que sobrar
+    return { escala: s, base: Math.round(fundo()), largo: largo(), vazio: vazio };
+  };
+</script>
+</body></html>

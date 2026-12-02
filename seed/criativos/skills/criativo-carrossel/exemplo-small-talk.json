@@ -1,0 +1,50 @@
+{
+  "_sobre": "Exemplo de referência: o carrossel de 21/11 (+Inglês, small talk), modelo aprovado do Bruno Violini. Mostra como o roteiro do cronograma vira lâminas.",
+  "slides": [
+    {
+      "tag": "+ INGLÊS",
+      "titulo": "PARE DE IMPROVISAR O [[SMALL TALK.]]",
+      "titulo2": "PREPARE ((CINCO TEMAS.))",
+      "texto": "Com ((5 temas)) prontos, você cobre quase toda conversa inicial."
+    },
+    {
+      "titulo": "[[1·]] O FIM DE [[SEMANA]]",
+      "texto": "Uma frase sobre o que você fez e uma pergunta.",
+      "citacao": "I finally tried that new place downtown. [[Have you been?]]",
+      "nota": "Tema simples, natural e fácil de puxar."
+    },
+    {
+      "tag": "2 · O TRABALHO",
+      "titulo": "O QUE ESTÁ [[MOVIMENTANDO]] A SUA SEMANA",
+      "texto": "Sem detalhe sigiloso. Só o assunto da semana.",
+      "citacao": "We're [[wrapping up]] a big project."
+    },
+    {
+      "tag": "3 · A CIDADE",
+      "titulo": "O GRINGO ADORA SABER DO [[BRASIL.]]",
+      "titulo2": "TENHA DUAS FRASES SOBRE ((ONDE VOCÊ MORA.))",
+      "lista": ["Fale da cidade, do clima ou do estilo de vida.", "Prepare duas frases curtas."],
+      "nota": "Quem tem [[duas frases prontas,]] ((não trava.))"
+    },
+    {
+      "tag": "4 · UM HOBBY",
+      "titulo": "UMA COISA QUE VOCÊ FAZ [[FORA DO TRABALHO]]",
+      "texto": "Com o vocabulário dela ((pronto.))",
+      "citacao": "I've been getting into [[running]] lately."
+    },
+    {
+      "tag": "5 · PLANOS",
+      "titulo": "A PERGUNTA DE [[NOVEMBRO]] E ((DEZEMBRO))",
+      "citacao": "Any plans for [[the holidays?]]",
+      "nota": "Vai aparecer em toda call até o Natal. ((Tenha a sua resposta.))"
+    },
+    {
+      "tag": "O MÉTODO",
+      "titulo": "O MÉTODO",
+      "passos": ["escreva", "leia em voz alta três vezes", "use na próxima call"],
+      "titulo2": "CINCO TEMAS COBREM [[QUASE TODO SMALL TALK.]]",
+      "texto": "Small talk bom não é improviso. ((É preparo.))",
+      "cta": "SALVE ESTE MÉTODO"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+# hx <args>  ->  roda "hermes <args>" como usuario hermes, com HOME=/opt/data
+cd /opt/data
+export HOME=/opt/data
+if [ "$(id -u)" = 0 ]; then exec /command/s6-setuidgid hermes /opt/hermes/.venv/bin/hermes "$@"; fi
+exec /opt/hermes/.venv/bin/hermes "$@"

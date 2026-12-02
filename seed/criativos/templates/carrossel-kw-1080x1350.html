@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Template KENNIDI.WEB (padrão aprovado em 15/11/2026): capa/fechamento escuros, miolos brancos, síntese marinho,
+     Geist SemiBold nos títulos, Geist Regular no corpo, Geist Mono em etiquetas/contador, Anton só em números grandes. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@500&family=Anton&display=swap" rel="stylesheet">
+<style>
+  :root { --s: 1; --si: 1;
+    --escuro: {{COR_FUNDO}}; --marinho: #071433; --branco: #FFFFFF; --gelo: #E6F5FF;
+    --azul: {{COR_DESTAQUE_2}}; --ceu: {{COR_DESTAQUE_1}}; --verde: {{COR_SECUNDARIA}};
+    --cinza: #9AA6C2; --grafite: #46506B; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1350px; overflow: hidden; position: relative; font-family: 'Geist', sans-serif; }
+
+  /* temas */
+  body.claro   { background: var(--branco); color: #02040B; --dest: var(--azul); --sub: var(--grafite); --barra: var(--azul); }
+  body.escuro  { background: var(--escuro); color: var(--branco); --dest: var(--ceu); --sub: #B9C6E0; --barra: var(--ceu); }
+  body.marinho { background: var(--marinho); color: var(--branco); --dest: var(--ceu); --sub: #B9C6E0; --barra: var(--ceu); }
+
+  /* grade azul discreta + luz suave */
+  .grade { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(39,110,245,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(39,110,245,.07) 1px, transparent 1px);
+    background-size: 54px 54px; -webkit-mask-image: linear-gradient(135deg, transparent 35%, #000 100%); mask-image: linear-gradient(135deg, transparent 35%, #000 100%); }
+  .luz { position: absolute; inset: 0; pointer-events: none; }
+  body.claro .luz { background: radial-gradient(ellipse at 100% 0%, rgba(115,183,255,.16), transparent 40%), radial-gradient(ellipse at 100% 100%, rgba(39,110,245,.10), transparent 35%); }
+  body.escuro .luz, body.marinho .luz { background: radial-gradient(ellipse at 85% 15%, rgba(39,110,245,.35), transparent 50%), radial-gradient(ellipse at 10% 100%, rgba(115,183,255,.15), transparent 45%); }
+  body.escuro .grade, body.marinho .grade { background-image: linear-gradient(rgba(115,183,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(115,183,255,.08) 1px, transparent 1px); }
+  .canto { position: absolute; width: 120px; height: 120px; pointer-events: none; }
+  .canto.a { top: 0; left: 0; background: linear-gradient(135deg, var(--azul) 0 34%, transparent 34%); opacity: .9; }
+  .canto.b { right: 0; bottom: 0; background: linear-gradient(315deg, var(--azul) 0 34%, transparent 34%); opacity: .9; }
+
+  /* topo: etiqueta (vem do JSON) e contador */
+  .pagina { position: absolute; top: 64px; right: 96px; font-family: 'Geist Mono', monospace; font-weight: 500;
+            font-size: 30px; letter-spacing: .08em; color: var(--sub); }
+  #conteudo { position: absolute; left: 96px; right: 96px; top: 172px; }
+  body.sem-contador .pagina { display: none; }
+  #conteudo > * + * { margin-top: var(--g, 0px); }
+  .tag, .etiqueta { position: fixed; top: 64px; left: 96px; margin: 0 !important; display: inline-flex; align-items: center; gap: 18px; font-family: 'Geist Mono', monospace; font-weight: 500;
+         font-size: 30px; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); margin-bottom: calc(46px * var(--s)); }
+  .tag::before, .etiqueta::before { content: ""; width: 7px; height: 38px; background: var(--barra); border-radius: 2px; }
+  .linha1 { display: block; } .linha1 .icone { display: none; }
+  h1 { font-weight: 600; font-size: calc(104px * var(--s)); line-height: 1.02; letter-spacing: -2.5px; margin-bottom: calc(34px * var(--s)); }
+  body.escuro.capa h1 { font-size: calc(118px * var(--s)); }
+  h2 { font-weight: 600; font-size: calc(64px * var(--s)); line-height: 1.08; letter-spacing: -1.2px; margin-bottom: calc(26px * var(--s)); }
+  .v { color: var(--dest); }
+  .l { color: var(--verde); }
+  .c { color: var(--sub); }
+  .texto, .nota { font-size: calc(38px * var(--s)); line-height: 1.32; color: var(--sub); margin-bottom: calc(24px * var(--s)); }
+  body.claro .texto { color: #2A3245; }
+  .nota { font-size: calc(26px * var(--s)); color: var(--cinza); }
+  .texto .v, .nota .v { font-weight: 600; }
+  .numero { font-family: 'Anton', sans-serif; font-size: calc(300px * var(--s)); line-height: .9; color: var(--azul); margin: calc(10px * var(--s)) 0 calc(24px * var(--s)); }
+  body.escuro .numero, body.marinho .numero { color: var(--ceu); }
+  .citacao { border-left: 7px solid var(--barra); padding: 6px 0 6px 30px; font-size: calc(44px * var(--s)); font-weight: 600; line-height: 1.2; margin: 10px 0 calc(28px * var(--s)); }
+  .lista { list-style: none; margin-bottom: calc(24px * var(--s)); }
+  .lista li { display: flex; gap: 22px; font-size: calc(38px * var(--s)); line-height: 1.3; margin-bottom: calc(18px * var(--s)); }
+  .lista li::before { content: ""; flex: 0 0 auto; width: 16px; height: 16px; margin-top: .55em; border-radius: 4px; background: var(--azul); }
+  .passos { list-style: none; counter-reset: p; margin-bottom: calc(24px * var(--s)); }
+  .passos li { display: flex; align-items: center; gap: 26px; font-size: calc(40px * var(--s)); font-weight: 600; margin-bottom: calc(20px * var(--s)); }
+  .passos .num { flex: 0 0 auto; width: calc(76px * var(--s)); height: calc(76px * var(--s)); border-radius: 18px; display: grid; place-items: center;
+                 font-family: 'Geist Mono', monospace; font-size: calc(34px * var(--s)); color: #fff; background: var(--azul); }
+  /* ilustração gerada pela IA (mascote / isométrico): fundo branco nas claras (multiply), escuro nas escuras (screen) */
+  .ilustracao { display: block; width: 100%; height: calc(520px * var(--si)); object-fit: contain; object-position: center bottom; }
+  body.claro .ilustracao { mix-blend-mode: multiply; }
+  body.escuro .ilustracao, body.marinho .ilustracao { mix-blend-mode: screen; }
+
+  /* rodapés */
+  .handle { position: absolute; left: 96px; bottom: 58px; display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 600; }
+  .handle::before { content: ""; width: 7px; height: 38px; background: var(--barra); border-radius: 2px; }
+  body.capa .handle, body.fim .handle { display: none; }
+  .assinatura { display: none; position: absolute; left: 96px; bottom: 58px; }
+  body.capa .assinatura { display: block; }
+  .assinatura b { display: block; font-size: 36px; font-weight: 600; }
+  .assinatura span { font-family: 'Geist Mono', monospace; font-size: 22px; letter-spacing: .16em; color: var(--ceu); }
+  .deslize { display: none; position: absolute; right: 96px; bottom: 64px; font-family: 'Geist Mono', monospace; font-size: 0; }
+  body.capa .deslize { display: block; }
+  .deslize::after { content: "ARRASTE  →"; font-size: 26px; letter-spacing: .16em; color: var(--ceu); }
+  .cta { position: absolute; left: 96px; right: 96px; bottom: 70px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .cta .ok { display: none; }
+  .cta { font-size: 0; }
+  .cta::before { content: attr(data-texto); font-size: 34px; font-weight: 700; letter-spacing: .06em; color: #06210A;
+                 background: var(--verde); padding: 26px 46px; border-radius: 999px; box-shadow: 0 10px 40px rgba(140,245,66,.25); }
+  .cta::after { content: "LINK NA BIO"; font-family: 'Geist Mono', monospace; font-size: 24px; letter-spacing: .18em; color: var(--sub); }
+</style></head>
+<body class="{{CLASSES}}">
+  <div class="luz"></div><div class="grade"></div>
+  <div class="canto a"></div><div class="canto b"></div>
+  <div class="pagina">{{PAGINA2}} / {{TOTAL2}}</div>
+  {{ICONE_HTML}}
+  <div id="conteudo">{{CONTEUDO}}</div>
+  <div class="handle">{{INSTAGRAM}}</div>
+  <div class="assinatura"><b>{{ASSINATURA_NOME}}</b><span>{{ASSINATURA_CARGO}}</span></div>
+  {{RODAPE_HTML}}
+<script>
+  window.__ajustar = function (limite) {
+    const el = document.getElementById('conteudo');
+    const raiz = document.documentElement;
+    const set = s => { raiz.style.setProperty('--s', s); raiz.style.setProperty('--si', Math.min(s, 1)); };
+    const fundo = () => el.getBoundingClientRect().bottom;
+    const largo = () => Array.from(el.querySelectorAll('h1, h2, .texto, .nota, .lista li, .passos li, .citacao'))
+                         .some(e => e.scrollWidth > e.clientWidth + 2);
+    const cabe = () => fundo() <= limite && !largo();
+    let s = 1; set(s);
+    if (!cabe()) { while (!cabe() && s > 0.6) { s = +(s - 0.03).toFixed(2); set(s); } }
+    else {
+      const maxS = el.querySelector('.ilustracao, .numero') ? 1.15 : 1.75;   // lâmina só de texto cresce bem mais
+      while (s < maxS) { const t = +(s + 0.03).toFixed(2); set(t); if (!cabe()) { set(s); break; } s = t; }
+    }
+    const n = el.children.length, sobra = limite - fundo();
+    if (n > 1 && sobra > 0) el.style.setProperty('--g', Math.min(sobra / (n - 1), 70) + 'px');
+    const vazio = Math.round(limite - fundo());
+    // o que ainda sobrar: centraliza o bloco (levemente acima do meio) para não deixar card com parte vazia
+    if (vazio > 60) el.style.top = (el.offsetTop + vazio * 0.42) + 'px';
+    return { escala: s, base: Math.round(fundo()), largo: largo(), vazio: vazio };
+  };
+</script>
+</body></html>

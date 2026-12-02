@@ -1,0 +1,34 @@
+#!/command/with-contenv sh
+# Serviço s6 da ponte hermes-mcp (Fase 6). Roda como hermes.
+# - Credenciais OAuth: geradas uma vez com "hermes-mcp mint-client" e guardadas em /opt/data/hermes-mcp.env (600)
+# - HERMES_API_KEY: lida do /opt/data/.env (API_SERVER_KEY gerada pela imagem; nunca impressa)
+# - Endereço público: variável MCP_PUBLIC_URL (definida no Coolify)
+# - A API do Hermes continua em 127.0.0.1:8642; só a ponte (8765) é alcançada pelo proxy do Coolify.
+export HOME=/opt/data
+cd /opt/data
+if [ -z "${MCP_PUBLIC_URL:-}" ]; then echo "[hermes-mcp] MCP_PUBLIC_URL nao definido; ponte desligada"; exec sleep 3600; fi
+if ! grep -q '^API_SERVER_ENABLED=true' /opt/data/.env 2>/dev/null && [ "${API_SERVER_ENABLED:-}" != "true" ]; then
+  echo "[hermes-mcp] API do Hermes desligada (API_SERVER_ENABLED); aguardando"; exec sleep 300
+fi
+CRED=/opt/data/hermes-mcp.env
+if [ ! -s "$CRED" ]; then
+  umask 077
+  /command/s6-setuidgid hermes /opt/hermes-mcp-venv/bin/hermes-mcp mint-client 2>/dev/null \
+    | grep -E '^(export )?OAUTH_CLIENT_(ID|SECRET)=' | sed 's/^export //' > "$CRED.tmp"
+  if [ "$(grep -c '^OAUTH_CLIENT_' "$CRED.tmp")" = "2" ]; then mv "$CRED.tmp" "$CRED"; chown hermes:hermes "$CRED"; chmod 600 "$CRED"
+    echo "[hermes-mcp] credenciais OAuth criadas em $CRED"
+  else echo "[hermes-mcp] ERRO: mint-client nao devolveu ID e SECRET no formato esperado"; rm -f "$CRED.tmp"; exec sleep 600; fi
+fi
+set -a
+. "$CRED"
+set +a
+HERMES_API_KEY="$(grep '^API_SERVER_KEY=' /opt/data/.env | tail -1 | cut -d= -f2- | tr -d '"'"'")"
+export HERMES_API_KEY
+export OAUTH_ISSUER_URL="$MCP_PUBLIC_URL"
+export MCP_ALLOWED_HOSTS="$(echo "$MCP_PUBLIC_URL" | sed -E 's#^https?://##; s#/.*$##')"
+export HERMES_API_URL=http://127.0.0.1:8642
+export BIND_HOST=0.0.0.0
+export BIND_PORT=8765
+export HERMES_REQUEST_TIMEOUT_SECONDS=900
+echo "[hermes-mcp] iniciando em $BIND_HOST:$BIND_PORT para $MCP_ALLOWED_HOSTS"
+exec /command/s6-setuidgid hermes /opt/hermes-mcp-venv/bin/hermes-mcp serve 2>&1

@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090b10">
+<title>Hermes Criativos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090b10; --bg2: #0d1016; --painel: #12151d; --painel2: #181c26; --painel3: #1f2430;
+    --borda: rgba(255,255,255,.07); --borda2: rgba(255,255,255,.12);
+    --txt: #eef0f5; --suave: #a3abb8; --fraco: #6c7584;
+    --ok: #34d399; --alerta: #fbbf24; --erro: #f87171; --azul: #6d8cff;
+    --acento: #7c5cff; --grad: linear-gradient(135deg, #7c5cff 0%, #4f8cff 100%);
+    --r: 16px; --r2: 12px; --sombra: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.35);
+    --lateral: 248px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--txt); font: 14.5px/1.55 Inter, system-ui, -apple-system, sans-serif;
+         -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; min-height: 100vh; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: radial-gradient(900px 500px at 85% -10%, rgba(124,92,255,.10), transparent 60%),
+                radial-gradient(700px 400px at -10% 110%, rgba(79,140,255,.07), transparent 60%); }
+  a { color: var(--azul); text-decoration: none; }
+  ::selection { background: rgba(124,92,255,.35); }
+  * { scrollbar-width: thin; scrollbar-color: #2b3140 transparent; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: #2b3140; border-radius: 9px; }
+
+  /* ---------- estrutura: menu lateral + conteúdo ---------- */
+  .app { display: grid; grid-template-columns: var(--lateral) 1fr; min-height: 100vh; }
+  .lateral { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 18px; padding: 20px 14px;
+             background: rgba(13,16,22,.85); border-right: 1px solid var(--borda); backdrop-filter: blur(12px); }
+  .marca { display: flex; align-items: center; gap: 11px; padding: 4px 8px 6px; }
+  .marca .logo-h { width: 36px; height: 36px; border-radius: 11px; background: var(--grad); display: grid; place-items: center;
+                   font-weight: 800; font-size: 17px; color: #fff; box-shadow: 0 6px 20px rgba(124,92,255,.35); }
+  .marca b { display: block; font-size: 15.5px; letter-spacing: -.2px; } .marca small { color: var(--fraco); font-size: 12px; }
+  nav#abas { display: flex; flex-direction: column; gap: 3px; }
+  nav#abas button { display: flex; align-items: center; gap: 11px; width: 100%; background: none; border: 0; color: var(--suave);
+    font: inherit; font-weight: 500; padding: 10px 12px; border-radius: 11px; cursor: pointer; text-align: left; transition: background .15s, color .15s; }
+  nav#abas button svg { width: 19px; height: 19px; flex: none; opacity: .85; }
+  nav#abas button:hover { background: var(--painel2); color: var(--txt); }
+  nav#abas button.ativo { background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(79,140,255,.12)); color: #fff;
+                          box-shadow: inset 0 0 0 1px rgba(124,92,255,.35); }
+  nav#abas button.ativo svg { opacity: 1; color: #b9a8ff; }
+  .lateral .rodape { margin-top: auto; display: grid; gap: 10px; }
+  .lateral .rodape small { color: var(--fraco); font-size: 12px; padding: 0 6px; }
+  .pilulas { display: grid; gap: 6px; }
+  .pil { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 10px; background: var(--painel);
+         border: 1px solid var(--borda); font-size: 12.5px; color: var(--suave); white-space: nowrap; }
+  .pil i { width: 8px; height: 8px; border-radius: 50%; background: var(--fraco); flex: none; }
+  .pil.ok i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .pil.alerta i { background: var(--alerta); } .pil.erro i { background: var(--erro); box-shadow: 0 0 8px var(--erro); }
+  .topo-cel { display: none; }
+  main { padding: 30px 36px 70px; max-width: 1360px; width: 100%; min-width: 0; }
+  section { display: none; animation: entra .25s ease; } section.ativo { display: block; }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .cab-pag { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  h2 { font-size: 24px; letter-spacing: -.5px; font-weight: 700; }
+  .cab-pag p { color: var(--suave); margin-top: 3px; font-size: 14px; }
+  h3 { font-size: 15px; margin-bottom: 8px; font-weight: 600; }
+  h3.sub { margin: 30px 0 12px; color: var(--fraco); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .09em; }
+
+  /* ---------- peças comuns ---------- */
+  .card, .job, details, .dia { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); box-shadow: var(--sombra); }
+  .card { padding: 20px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .vazio { color: var(--fraco); padding: 34px 20px; text-align: center; border: 1px dashed var(--borda2); border-radius: var(--r); background: rgba(255,255,255,.015); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--painel2); border: 1px solid var(--borda2);
+         color: var(--txt); border-radius: 11px; padding: 8px 14px; font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+         text-decoration: none; transition: background .15s, border-color .15s, transform .05s; white-space: nowrap; }
+  .btn:hover { background: var(--painel3); border-color: rgba(255,255,255,.18); }
+  .btn:active { transform: scale(.98); }
+  .btn.prim, .btn.primario { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(124,92,255,.3); }
+  .btn.prim:hover, .btn.primario:hover { filter: brightness(1.08); }
+  .btn.perigo { color: var(--erro); } .btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.chip { font-size: 12.5px; padding: 6px 12px; border-radius: 999px; }
+  .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+  .st.feito { background: rgba(52,211,153,.12); color: var(--ok); }
+  .st.pendente { background: rgba(251,191,36,.12); color: var(--alerta); }
+  .st.outro { background: var(--painel2); color: var(--suave); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  th { color: var(--fraco); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  tr:last-child td { border-bottom: 0; }
+  details { margin-top: 10px; overflow: hidden; }
+  summary { cursor: pointer; padding: 12px 16px; color: var(--suave); font-size: 14px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "›"; display: inline-block; margin-right: 8px; transition: transform .15s; color: var(--fraco); }
+  details[open] summary::before { transform: rotate(90deg); }
+  details pre, details .leg { padding: 0 16px 16px; }
+  pre { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cdd3dc; }
+  .leg { white-space: pre-wrap; font-size: 14px; color: #d6dbe3; }
+  .meta { color: var(--fraco); font-size: 13px; }
+  .aviso { margin-top: 12px; padding: 12px 14px; border-radius: var(--r2); font-size: 14px; }
+  .aviso.ok { background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.2); }
+  .aviso.alerta { background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.25); }
+  .aviso.erro { background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.28); }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: calc(100vw - 32px); z-index: 50;
+           background: rgba(31,36,48,.96); border: 1px solid var(--borda2); color: var(--txt); border-radius: 14px; padding: 11px 18px;
+           font-size: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.5); display: none; text-align: center; backdrop-filter: blur(10px); }
+  #toast.on { display: block; animation: entra .2s ease; }
+
+  /* ---------- clientes ---------- */
+  .cab { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+  .cab img { height: 46px; width: 46px; object-fit: contain; background: #07080b; border-radius: 12px; padding: 5px; border: 1px solid var(--borda); }
+  .cab .nome { font-weight: 650; font-size: 16px; } .cab .meta { font-size: 12.5px; }
+  .cores { display: flex; gap: 5px; margin-left: auto; }
+  .cores span { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); }
+  .num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 14px; }
+  .num div { font-size: 12px; color: var(--fraco); background: var(--painel2); border-radius: var(--r2); padding: 10px 12px; }
+  .num b { display: block; font-size: 22px; color: var(--txt); font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .card table { margin-top: 6px; } .card .tab-wrap { max-height: 260px; overflow: auto; margin: 0 -6px; padding: 0 6px; }
+
+  /* ---------- produção ---------- */
+  .filtro { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filtro button { background: var(--painel); border: 1px solid var(--borda2); color: var(--suave); border-radius: 999px;
+                   padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .filtro button.ativo { color: #fff; background: linear-gradient(135deg, rgba(124,92,255,.3), rgba(79,140,255,.18)); border-color: rgba(124,92,255,.5); }
+  .peca { margin-bottom: 18px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); padding: 18px; box-shadow: var(--sombra); }
+  .peca .titulo { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .peca .titulo h3 { margin: 0; } .peca .titulo span { color: var(--fraco); font-size: 13px; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .tira { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .tira .mini { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
+  .tira img { height: 280px; max-width: 560px; object-fit: contain; border-radius: var(--r2); background: #07080b;
+              border: 1px solid var(--borda); cursor: zoom-in; display: block; transition: transform .2s; }
+  .tira img:hover { transform: translateY(-2px); }
+  .tira .baixa1 { position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 10px; border: 0;
+                  background: rgba(9,11,16,.82); color: #fff; cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .15s;
+                  backdrop-filter: blur(6px); }
+  .tira .baixa1 svg { width: 17px; height: 17px; }
+  .tira .mini:hover .baixa1, .tira .baixa1:focus { opacity: 1; }
+  @media (hover: none) { .tira .baixa1 { opacity: 1; } }
+  .baixa1.ocupado { opacity: .55; }
+  .dica-cel { display: none; margin: -8px 0 16px; color: var(--suave); font-size: 13px; }
+  body.celular .dica-cel { display: block; }
+
+  /* ---------- agenda ---------- */
+  .faixa { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--r); border: 1px solid var(--borda); background: var(--painel); }
+  .faixa .ic { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+  .faixa.ok .ic { background: var(--ok); box-shadow: 0 0 12px var(--ok); } .faixa.erro .ic { background: var(--erro); box-shadow: 0 0 12px var(--erro); }
+  .faixa.erro { border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.05); }
+  .faixa b { display: block; } .faixa span { color: var(--suave); font-size: 13px; }
+  .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .dia { padding: 12px; min-height: 110px; }
+  .dia.hoje { border-color: rgba(124,92,255,.55); box-shadow: 0 0 0 1px rgba(124,92,255,.25), var(--sombra); }
+  .dia .d { font-size: 12px; color: var(--fraco); margin-bottom: 9px; text-transform: capitalize; font-weight: 500; }
+  .dia.hoje .d { color: #b9a8ff; font-weight: 650; }
+  .ev { font-size: 12.5px; background: var(--painel2); border-left: 3px solid var(--ok); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; line-height: 1.35; }
+  .ev.pausado { border-left-color: var(--fraco); opacity: .65; } .ev.vazio { border-left-color: var(--alerta); }
+  .ev b { display: block; }
+  .job { padding: 20px; margin-bottom: 16px; }
+  .job .topo-j { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .job .topo-j h4 { font-size: 16px; }
+  .chip { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .chip.ativo { background: rgba(52,211,153,.12); color: var(--ok); }
+  .chip.pausado { background: var(--painel2); color: var(--suave); }
+  .chip.rodando { background: rgba(109,140,255,.15); color: var(--azul); }
+  .chip.falha { background: rgba(248,113,113,.14); color: var(--erro); }
+  .linhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .linhas .linha, .cotas .linha { background: var(--painel2); border-radius: var(--r2); padding: 12px 14px; border: 1px solid var(--borda); }
+  .linhas .linha small, .cotas .linha small { display: block; color: var(--fraco); font-size: 11.5px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .linhas .linha .rel, .cotas .linha .rel { color: var(--suave); font-size: 12.5px; }
+  .cotas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .barra { height: 10px; border-radius: 999px; background: var(--painel3); position: relative; margin: 10px 0 8px; }
+  .barra > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #34d399, #22c55e); }
+  .barra > i.alerta { background: linear-gradient(90deg, #fbbf24, #f59e0b); } .barra > i.erro { background: linear-gradient(90deg, #f87171, #ef4444); }
+  .barra > b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--suave); border-radius: 2px; }
+  .cota-num { font-size: 24px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .instr { margin-top: 12px; color: var(--fraco); font-size: 13px; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ---------- visualizador ---------- */
+  #lupa { position: fixed; inset: 0; background: rgba(5,6,9,.92); backdrop-filter: blur(8px); display: none; align-items: center;
+          justify-content: center; z-index: 40; }
+  #lupa.aberta { display: flex; animation: entra .15s ease; }
+  #lupa img { max-width: 92vw; max-height: 86vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  #lupa .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.08); color: #fff;
+               border: 1px solid var(--borda2); font-size: 26px; width: 48px; height: 64px; border-radius: 14px; cursor: pointer; }
+  #lupa .esq { left: 16px; } #lupa .dir { right: 16px; }
+  #lupa .baixar-l { position: absolute; top: 16px; right: 16px; }
+  #lupa .info { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--suave); font-size: 13px; }
+
+  /* ---------- Pedidos ao Hermes ---------- */
+  .ped { display: grid; grid-template-columns: 290px 1fr; gap: 18px; align-items: stretch; height: calc(100vh - 150px); min-height: 560px; }
+  .ped-lista { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); padding: 14px; overflow: auto;
+               display: flex; flex-direction: column; gap: 4px; box-shadow: var(--sombra); }
+  .ped-lista .btn.nova { width: 100%; margin-bottom: 6px; justify-content: flex-start; }
+  .ped-lista .btn.nova:first-of-type { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(124,92,255,.28); }
+  .ola { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--suave); margin: 0 2px 12px; }
+  .ola::before { content: attr(data-ini); width: 32px; height: 32px; border-radius: 50%; background: var(--painel3); display: grid;
+                 place-items: center; color: var(--txt); font-weight: 700; font-size: 13px; flex: none; }
+  .conv { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: var(--txt);
+          font: inherit; padding: 10px 11px; border-radius: 11px; cursor: pointer; transition: background .15s; }
+  .conv:hover { background: var(--painel2); } .conv.ativo { background: var(--painel2); border-color: var(--borda2); }
+  .conv b { display: block; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conv small { color: var(--fraco); font-size: 12px; }
+  .bolinha { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--fraco); vertical-align: middle; }
+  .bolinha.rodando, .bolinha.na-fila { background: var(--alerta); box-shadow: 0 0 8px var(--alerta); animation: pulsa 1.2s infinite; }
+  .bolinha.concluido { background: var(--ok); } .bolinha.erro { background: var(--erro); }
+  @keyframes pulsa { 50% { opacity: .35; } }
+  .ped-chat { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); display: flex; flex-direction: column;
+              min-height: 0; overflow: hidden; box-shadow: var(--sombra); }
+  .msgs { flex: 1; min-height: 0; padding: 22px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+  .msg { max-width: min(78%, 760px); padding: 12px 16px; border-radius: 18px; word-wrap: break-word; font-size: 14.5px; line-height: 1.55; }
+  .msg .tx { white-space: pre-wrap; }
+  .msg.voce { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 6px; box-shadow: 0 8px 22px rgba(79,100,255,.22); }
+  .msg.voce .meta { color: rgba(255,255,255,.7); }
+  .msg.hermes { align-self: flex-start; background: var(--painel2); border: 1px solid var(--borda); border-bottom-left-radius: 6px; position: relative; margin-left: 40px; }
+  .msg.hermes::before { content: "H"; position: absolute; left: -40px; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--grad);
+                        display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+  .msg.sistema { align-self: center; color: var(--suave); font-size: 13.5px; background: rgba(255,255,255,.03); border: 1px dashed var(--borda2);
+                 text-align: center; max-width: 560px; border-radius: 14px; }
+  .msg .meta { display: block; margin-top: 7px; font-size: 11.5px; }
+  .msg .anx { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  .msg .anx span { font-size: 12px; background: rgba(255,255,255,.14); padding: 3px 9px; border-radius: 999px; }
+  .msg .mini { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .msg .mini img { height: 130px; border-radius: 10px; cursor: zoom-in; border: 1px solid var(--borda2); }
+  .trab { align-self: flex-start; margin-left: 40px; font-size: 13px; color: var(--suave); background: rgba(251,191,36,.05);
+          border: 1px solid rgba(251,191,36,.2); border-radius: 16px; padding: 12px 16px; max-width: min(78%, 760px); }
+  .trab ol { margin: 8px 0 0 18px; color: var(--fraco); font-size: 12px; max-height: 160px; overflow: auto; }
+  .girando { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--alerta); border-right-color: transparent;
+             border-radius: 50%; animation: gira .8s linear infinite; margin-right: 7px; vertical-align: -1px; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .compor { border-top: 1px solid var(--borda); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; background: var(--bg2); }
+  .compor .linha { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .compor .linha:first-child { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .compor .linha:first-child .btn.chip { flex: none; }
+  .caixa { display: flex; gap: 10px; align-items: flex-end; background: var(--painel); border: 1px solid var(--borda2); border-radius: 16px; padding: 8px 8px 8px 14px;
+           transition: border-color .15s, box-shadow .15s; }
+  .caixa:focus-within { border-color: rgba(124,92,255,.55); box-shadow: 0 0 0 4px rgba(124,92,255,.12); }
+  .compor textarea { flex: 1; min-height: 46px; max-height: 220px; resize: vertical; background: transparent; color: var(--txt); border: 0; outline: 0;
+                     padding: 6px 0; font: inherit; font-size: 14.5px; }
+  .compor select, .login input, .form input, .form textarea, .form select {
+    background: var(--painel); color: var(--txt); border: 1px solid var(--borda2); border-radius: 11px; padding: 9px 12px; font: inherit; outline: 0;
+    transition: border-color .15s, box-shadow .15s; }
+  .compor select:focus, .login input:focus, .form input:focus, .form textarea:focus, .form select:focus {
+    border-color: rgba(124,92,255,.55); box-shadow: 0 0 0 4px rgba(124,92,255,.12); }
+  .btn.chip.fmt small { color: var(--fraco); margin-left: 2px; font-variant-numeric: tabular-nums; }
+  .btn.chip.fmt.on { background: rgba(124,92,255,.16); border-color: rgba(124,92,255,.6); color: #fff; }
+  .btn.chip.fmt.on small { color: #c9bdff; }
+  .fmt-rot { font-size: 12.5px; color: var(--fraco); }
+  .anexos-sel { display: flex; gap: 6px; flex-wrap: wrap; } .anexos-sel:empty { display: none; }
+  .anexos-sel span { font-size: 12px; background: var(--painel2); border: 1px solid var(--borda2); padding: 4px 10px; border-radius: 999px; }
+  .form { padding: 26px; display: grid; gap: 14px; max-width: 820px; overflow: auto; }
+  .form h3 { font-size: 19px; letter-spacing: -.3px; }
+  .form label { display: grid; gap: 6px; font-size: 13px; color: var(--suave); font-weight: 500; }
+  .form textarea { min-height: 100px; resize: vertical; }
+  .form .duas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form small { color: var(--fraco); }
+  .equipe table td, .equipe table th { padding: 11px 8px; vertical-align: middle; }
+  .senha-box { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.45); border-radius: 14px; padding: 14px 16px; }
+  .senha-box code { font-size: 19px; letter-spacing: .05em; user-select: all; background: rgba(0,0,0,.3); padding: 2px 10px; border-radius: 8px; }
+  .login { max-width: 400px; margin: 7vh auto; display: flex; flex-direction: column; gap: 12px; padding: 30px;
+           background: var(--painel); border: 1px solid var(--borda); border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .login::before { content: "H"; width: 48px; height: 48px; border-radius: 15px; background: var(--grad); display: grid; place-items: center;
+                   font-weight: 800; font-size: 22px; color: #fff; margin-bottom: 6px; box-shadow: 0 10px 26px rgba(124,92,255,.4); }
+  .login h3 { font-size: 21px; letter-spacing: -.4px; }
+  .login p { color: var(--suave); font-size: 13.5px; margin-bottom: 4px; }
+  .login .btn { padding: 11px; font-size: 14.5px; }
+
+  /* ---------- celular ---------- */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .lateral { position: fixed; z-index: 30; top: auto; bottom: 0; left: 0; right: 0; height: auto; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+               flex-direction: row; border-right: 0; border-top: 1px solid var(--borda); background: rgba(13,16,22,.94); }
+    .lateral .marca, .lateral .rodape { display: none; }
+    nav#abas { flex-direction: row; width: 100%; justify-content: space-between; gap: 0; }
+    nav#abas button { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 10.5px; justify-content: center; align-items: center; border-radius: 10px; }
+    nav#abas button svg { width: 21px; height: 21px; }
+    .topo-cel { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 20; padding: 12px 16px;
+                background: rgba(9,11,16,.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--borda); }
+    .topo-cel .logo-h { width: 30px; height: 30px; border-radius: 9px; background: var(--grad); display: grid; place-items: center; font-weight: 800; color: #fff; }
+    .topo-cel b { font-size: 15px; } .topo-cel .st-cel { margin-left: auto; display: flex; gap: 6px; }
+    .topo-cel .st-cel i { width: 9px; height: 9px; border-radius: 50%; background: var(--fraco); }
+    .topo-cel .st-cel i.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); } .topo-cel .st-cel i.erro { background: var(--erro); }
+    .topo-cel .st-cel i.alerta { background: var(--alerta); }
+    main { padding: 18px 14px 110px; }
+    h2 { font-size: 21px; }
+    .grade { grid-template-columns: 1fr; }
+    .semana { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .duas, .form .duas2 { grid-template-columns: 1fr; }
+    .tira img { height: 230px; max-width: 80vw; }
+    .ped { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    #pedidos .cab-pag { display: none; }
+    .ped-lista { flex-direction: row; align-items: stretch; overflow-x: auto; overflow-y: hidden; padding: 10px; gap: 8px; max-height: none; }
+    .ped-lista .ola { display: none; }
+    .ped-lista .btn.nova { width: auto; flex: none; margin: 0; }
+    .ped-lista .conv { flex: 0 0 210px; background: var(--painel2); border: 1px solid var(--borda); }
+    .ped-lista > div:last-child { flex: none; margin: 0 !important; flex-wrap: nowrap !important; align-items: center; }
+    .ped-lista > small { flex: none; align-self: center; }
+    .compor { padding: 10px 10px 12px; gap: 8px; }
+    .compor .linha { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .compor .linha > * { flex: none; } .fmt-rot { display: none; }
+    .compor select { max-width: 52vw; }
+    .ped-chat { height: calc(100dvh - 255px); min-height: 400px; }
+    .msgs { padding: 14px; } .msg { max-width: 92%; } .msg.hermes { margin-left: 34px; } .msg.hermes::before { left: -34px; width: 26px; height: 26px; }
+    .trab { margin-left: 34px; max-width: 92%; }
+    .form { padding: 18px; } .login { margin: 4vh auto; padding: 24px; }
+    #toast { bottom: 88px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lateral">
+    <div class="marca"><div class="logo-h">H</div><div><b>Hermes Criativos</b><small>Central de criação</small></div></div>
+    <nav id="abas">
+    <button data-aba="pedidos" class="ativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Pedidos</span></button>
+    <button data-aba="visao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Clientes</span></button>
+    <button data-aba="producao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Produção</span></button>
+    <button data-aba="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agenda</span></button>
+    <button data-aba="execucoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Execuções</span></button>
+    <button data-aba="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Notas</span></button>
+    </nav>
+    <div class="rodape"><div class="pilulas" id="pilulas"></div><small id="hora">carregando…</small></div>
+  </aside>
+  <div style="min-width:0">
+  <div class="topo-cel"><div class="logo-h">H</div><b>Hermes Criativos</b><div class="st-cel" id="stcel"></div></div>
+  <main>
+  <div id="disjuntor"></div>
+  <section id="pedidos" class="ativo"><div class="cab-pag"><div><h2>Pedidos</h2><p>Converse com o Hermes: produzir peças, ajustar, cadastrar empresas.</p></div></div><div id="ped"></div></section>
+  <section id="visao"><div class="cab-pag"><div><h2>Clientes</h2><p>Cronograma e andamento de cada empresa.</p></div></div><div class="grade" id="clientes"></div></section>
+  <section id="producao"><div class="cab-pag"><div><h2>Produção</h2><p>Peças prontas para baixar, salvar no celular e postar.</p></div></div>
+    <div class="dica-cel">No celular: toque em <b>Salvar nas Fotos</b> e, na janela que abrir, escolha <b>“Salvar imagens”</b> (não “Salvar em Arquivos”).</div>
+    <div class="filtro" id="filtro"></div><div id="pecas"></div></section>
+  <section id="agenda"><div class="cab-pag"><div><h2>Agenda</h2><p>Rotinas automáticas, cota do ChatGPT e segurança.</p></div></div>
+    <div id="faixa"></div>
+    <h3 class="sub">Cota do ChatGPT</h3>
+    <div id="cota"></div>
+    <h3 class="sub">Criações dos próximos 7 dias (2 dias antes de cada post)</h3>
+    <div class="semana" id="semana"></div>
+    <h3 class="sub">Rotinas automáticas</h3>
+    <div id="jobs"></div>
+    <h3 class="sub">Segurança</h3>
+    <div id="seguranca"></div>
+    <h3 class="sub">Consumo por peça</h3>
+    <div id="uso"></div>
+    <details><summary>Detalhes técnicos (saída do Hermes)</summary>
+      <div class="duas" style="padding:0 16px 16px"><pre id="cronlist"></pre><div><pre id="cronstatus"></pre><pre id="gateway" style="margin-top:12px"></pre></div></div>
+    </details>
+  </section>
+  <section id="execucoes"><div class="cab-pag"><div><h2>Execuções</h2><p>O que as rotinas automáticas fizeram recentemente.</p></div></div><div id="exec"></div></section>
+  <section id="notas"><div class="cab-pag"><div><h2>Notas</h2><p>Aprendizados do Hermes e histórico da instalação.</p></div></div>
+    <details open><summary>APRENDIZADOS.md</summary><pre id="aprend"></pre></details>
+    <details><summary>NOTAS-INSTALACAO.md</summary><pre id="notastxt"></pre></details>
+  </section>
+  </main>
+  </div>
+</div>
+<div id="lupa"><button class="nav esq" aria-label="anterior">‹</button><img alt=""><button class="nav dir" aria-label="próxima">›</button>
+  <a class="btn baixar-l" href="#" download>⬇ Baixar esta imagem</a><div class="info"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arq = p => "/arquivo?p=" + encodeURIComponent(p);
+const arqBaixar = p => arq(p) + "&baixar=1";
+const quando = t => new Date(t * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const ICONE_BAIXAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>`;
+const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+let dados = null, filtroCliente = "todos", lupaLista = [], lupaI = 0, pecasAtuais = [];
+
+/* ---------- celular (iPhone/Android): salvar direto nas Fotos pela folha de compartilhar ---------- */
+// No iPhone, link de download vai para o app Arquivos. Com navigator.share({files}) aparece "Salvar imagens" → Fotos.
+const CELULAR = (() => {
+  try {
+    return matchMedia("(pointer: coarse)").matches && !!navigator.canShare &&
+           navigator.canShare({ files: [new File([new Blob(["x"])], "t.png", { type: "image/png" })] });
+  } catch (e) { return false; }
+})();
+if (CELULAR) document.body.classList.add("celular");
+const cacheArq = new Map();                       // caminho → File (já baixado)
+let toastT = 0;
+function toast(msg, ms = 3500) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastT); if (ms) toastT = setTimeout(() => t.classList.remove("on"), ms);
+}
+function nomeAmigavel(p) {                        // mesmo padrão do servidor: <cliente>_<peça>_<nn>.png
+  const partes = p.split("/"), arqv = partes[partes.length - 1], m = arqv.match(/^slide-(\d+)\.(\w+)$/i);
+  const n = partes.length >= 4 && m ? `${partes[1]}_${partes[2]}_${m[1].padStart(2, "0")}.${m[2].toLowerCase()}`
+          : partes.length > 2 ? `${partes.slice(1, -1).join("_")}_${arqv}` : arqv;
+  return n.replace(/[^A-Za-z0-9._-]/g, "-");
+}
+async function arquivoDe(p) {
+  if (cacheArq.has(p)) return cacheArq.get(p);
+  const r = await fetch(arq(p)); if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = await r.blob();
+  const f = new File([b], nomeAmigavel(p), { type: b.type || "image/png" });
+  cacheArq.set(p, f); return f;
+}
+async function salvarNoCelular(caminhos, el) {
+  if (el.dataset.ocupado) return;
+  const prontos = caminhos.every(p => cacheArq.has(p));
+  if (!prontos && cacheArq.size > 24) cacheArq.clear();   // não acumula memória no celular
+  let files;
+  try {
+    if (!prontos) { el.dataset.ocupado = 1; el.classList.add("ocupado"); toast(`Preparando ${caminhos.length > 1 ? caminhos.length + " imagens" : "imagem"}…`, 0); }
+    files = await Promise.all(caminhos.map(arquivoDe));
+  } catch (e) {
+    toast("Não consegui preparar as imagens. Tente de novo."); return;
+  } finally { delete el.dataset.ocupado; el.classList.remove("ocupado"); }
+  try {
+    $("#toast").classList.remove("on");
+    await navigator.share({ files });
+  } catch (e) {
+    // o iPhone só abre a janela logo após o toque; se o preparo demorou, ela é bloqueada → pedir mais um toque
+    if (e.name === "NotAllowedError") toast("Imagens prontas: toque de novo em Salvar.", 6000);
+    else if (e.name !== "AbortError") toast("Não foi possível abrir a janela de salvar.");
+  }
+}
+
+document.querySelectorAll("#abas button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#abas button").forEach(x => x.classList.toggle("ativo", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("ativo", s.id === b.dataset.aba));
+  try { localStorage.setItem("aba", b.dataset.aba); } catch (e) {}
+});
+try { const a = localStorage.getItem("aba"); if (a) document.querySelector(`#abas button[data-aba="${a}"]`)?.click(); } catch (e) {}
+
+function statusClasse(s) { s = (s || "").toLowerCase(); return s.startsWith("feito") ? "feito" : s.startsWith("pend") ? "pendente" : "outro"; }
+
+/* ---------- tempo e cron ---------- */
+function relativo(ms) {
+  const fut = ms > 0; let s = Math.abs(ms) / 1000;
+  const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.round(s / 60);
+  const txt = d ? `${d} dia${d > 1 ? "s" : ""}${h ? ` e ${h} h` : ""}` : h ? `${h} h${m ? ` e ${m} min` : ""}` : m ? `${m} min` : "menos de 1 min";
+  return fut ? `em ${txt}` : `há ${txt}`;
+}
+function dataHumana(iso) {
+  if (!iso) return "—";
+  const dt = new Date(iso);
+  return dt.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) + " às " +
+         dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+function expandir(campo, min, max) {
+  const out = new Set();
+  for (const parte of String(campo).split(",")) {
+    let [faixa, passo] = parte.split("/"); passo = +passo || 1;
+    let [a, b] = faixa === "*" ? [min, max] : faixa.split("-").map(Number);
+    if (b === undefined) b = faixa.includes("-") ? max : (parte.includes("/") ? max : a);
+    for (let v = a; v <= b; v += passo) out.add(v === 7 && max === 6 ? 0 : v);
+  }
+  return [...out].sort((x, y) => x - y);
+}
+function cronPartes(expr) {
+  const p = String(expr || "").trim().split(/\s+/);
+  if (p.length !== 5) return null;
+  try {
+    return { min: expandir(p[0], 0, 59), hora: expandir(p[1], 0, 23), dia: p[2] === "*" ? null : expandir(p[2], 1, 31),
+             mes: p[3] === "*" ? null : expandir(p[3], 1, 12), sem: p[4] === "*" ? null : expandir(p[4], 0, 6) };
+  } catch (e) { return null; }
+}
+function cronHumano(expr) {
+  const c = cronPartes(expr); if (!c) return expr || "—";
+  let dias = "Todos os dias";
+  if (c.sem) {
+    const s = c.sem;
+    const seguido = s.length > 2 && s.every((v, i) => i === 0 || v === s[i - 1] + 1);
+    dias = seguido ? `${DIAS[s[0]]} a ${DIAS[s[s.length - 1]]}` :
+           s.length === 1 ? `Toda ${DIAS[s[0]].toLowerCase()}` : s.slice(0, -1).map(v => DIAS[v]).join(", ") + " e " + DIAS[s[s.length - 1]];
+  } else if (c.dia) dias = `Dia ${c.dia.join(", ")} de cada mês`;
+  const horas = [];
+  if (c.hora.length * c.min.length <= 6) c.hora.forEach(h => c.min.forEach(m => horas.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`)));
+  return `${dias} ${horas.length ? "às " + horas.join(", ") : "(várias vezes ao dia)"}`;
+}
+function tolAte(expr, minutos) {   // horário limite para começar, considerando a tolerância
+  const c = cronPartes(expr); if (!c || !c.hora.length) return "—";
+  const t = c.hora[0] * 60 + c.min[0] + Number(minutos);
+  return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+function foraDaJanela(expr) {   // janela de criação: início entre 06:00 e 07:59
+  const c = cronPartes(expr); if (!c) return false;
+  return c.hora.some(h => h < 6 || h >= 8);
+}
+function execucoesNoDia(expr, dia) {
+  const c = cronPartes(expr); if (!c) return [];
+  if (c.sem && !c.sem.includes(dia.getDay())) return [];
+  if (c.dia && !c.dia.includes(dia.getDate())) return [];
+  if (c.mes && !c.mes.includes(dia.getMonth() + 1)) return [];
+  const out = []; c.hora.forEach(h => c.min.forEach(m => out.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`)));
+  return out.slice(0, 6);
+}
+
+/* ---------- topo ---------- */
+function pilulas(d) {
+  const g = d.cli.gateway || "";
+  const gOk = /Gateway is running/i.test(g);
+  const hbIdade = d.heartbeat ? d.agora_ts - d.heartbeat : null;
+  const cOk = hbIdade !== null && hbIdade < 180;
+  const ativos = d.jobs.filter(j => j.ativo).length;
+  const pend = d.clientes.reduce((n, cl) => n + cl.cronograma.filter(r => statusClasse(r.Status) === "pendente").length, 0);
+  return [
+    `<span class="pil ${gOk ? "ok" : "erro"}"><i></i>Gateway ${gOk ? "ativo" : "parado"}</span>`,
+    `<span class="pil ${cOk ? "ok" : "erro"}"><i></i>Agendador ${cOk ? "ativo" : "sem sinal"}</span>`,
+    `<span class="pil ${ativos ? "ok" : "alerta"}"><i></i>${ativos} rotina(s) ativa(s)</span>`,
+    `<span class="pil ${pend ? "ok" : "alerta"}"><i></i>${pend} peça(s) na fila</span>`,
+  ].join("");
+}
+
+/* ---------- visão geral ---------- */
+function cardCliente(c) {
+  const feitos = c.cronograma.filter(r => statusClasse(r.Status) === "feito").length;
+  const pend = c.cronograma.filter(r => statusClasse(r.Status) === "pendente");
+  const prox = pend[0];
+  const linhas = c.cronograma.map(r => `<tr><td>${esc(r.Data)}</td><td>${esc(r["Série"] || r.Formato)}</td>
+      <td>${esc(r.Tema)}</td><td><span class="st ${statusClasse(r.Status)}">${esc(r.Status)}</span></td></tr>`).join("");
+  return `<div class="card">
+    <div class="cab">${c.logo ? `<img src="${arq(c.logo)}" alt="">` : ""}
+      <div><div class="nome">${esc(c.nome)}</div><div class="meta">${esc(c.slug)} · ${esc(c.formato)}</div></div>
+      <div class="cores">${c.cores.map(x => `<span style="background:${esc(x)}"></span>`).join("")}</div></div>
+    <div class="num"><div><b>${feitos}</b>feitas</div><div><b>${pend.length}</b>na fila</div><div><b>${c.saidas.length}</b>produzidas</div></div>
+    ${prox ? `<div class="meta" style="margin-bottom:10px">Próxima: <b>${esc(prox.Data)}</b> — ${esc(prox.Tema)}</div>`
+           : `<div class="meta" style="margin-bottom:10px;color:var(--alerta)">Nada na fila: adicione peças ao cronograma.</div>`}
+    ${linhas ? `<div class="tab-wrap"><table><thead><tr><th>Data</th><th>Série</th><th>Tema</th><th>Status</th></tr></thead><tbody>${linhas}</tbody></table></div>`
+             : `<div class="vazio">Sem cronograma</div>`}
+  </div>`;
+}
+
+/* ---------- produção + downloads ---------- */
+function pecas(d) {
+  const cls = d.clientes.filter(c => filtroCliente === "todos" || c.slug === filtroCliente);
+  const blocos = [];
+  cls.forEach(c => c.saidas.forEach(s => blocos.push({ c, s })));
+  blocos.sort((a, b) => b.s.data - a.s.data);
+  pecasAtuais = blocos;
+  if (!blocos.length) return `<div class="vazio">Nenhuma peça produzida ainda.</div>`;
+  return blocos.map(({ c, s }, k) => `<div class="peca">
+      <div class="titulo"><h3>${esc(c.nome)} · ${esc(s.nome)}</h3><span>${s.imagens.length} imagem(ns) · ${quando(s.data)}</span>
+        <div class="acoes">
+          <button class="btn primario" data-baixar-todas="${k}">${ICONE_BAIXAR} ${rotuloBaixar(s.imagens.length)}</button>
+          ${s.legenda ? `<button class="btn" data-copiar="${k}">Copiar legenda</button>` : ""}
+        </div></div>
+      <div class="tira">${s.imagens.map((im, i) => `<div class="mini">
+          <img loading="lazy" src="${arq(im)}" data-p="${k}" data-i="${i}" alt="lâmina ${i + 1}">
+          <a class="baixa1" href="${arqBaixar(im)}" download data-k="${k}" data-i="${i}" title="${CELULAR ? "Salvar nas Fotos" : "Baixar"} lâmina ${i + 1}">${ICONE_BAIXAR}</a></div>`).join("")}</div>
+      ${s.legenda ? `<details><summary>Legenda</summary><div class="leg">${esc(s.legenda)}</div></details>` : ""}
+    </div>`).join("");
+}
+const rotuloBaixar = n => CELULAR ? `Salvar nas Fotos${n > 1 ? ` (${n})` : ""}` : `Baixar ${n > 1 ? n + " imagens" : "imagem"}`;
+function baixar(url) { const a = document.createElement("a"); a.href = url; a.download = ""; document.body.appendChild(a); a.click(); a.remove(); }
+async function baixarTodas(k, botao) {
+  const imgs = pecasAtuais[k].s.imagens;
+  if (CELULAR) return salvarNoCelular(imgs, botao);
+  const txt = botao.innerHTML; botao.disabled = true;
+  for (let i = 0; i < imgs.length; i++) {
+    botao.textContent = `Baixando ${i + 1}/${imgs.length}…`;
+    baixar(arqBaixar(imgs[i]));
+    await new Promise(r => setTimeout(r, 700));   // intervalo para o navegador aceitar vários downloads
+  }
+  botao.innerHTML = txt; botao.disabled = false;
+}
+
+/* ---------- agendamentos ---------- */
+function faixa(d) {
+  const hbIdade = d.heartbeat ? d.agora_ts - d.heartbeat : null;
+  const ok = hbIdade !== null && hbIdade < 180;
+  return `<div class="faixa ${ok ? "ok" : "erro"}"><span class="ic"></span><div>
+    <b>${ok ? "Agendador ligado" : "Agendador sem sinal — nada agendado vai rodar"}</b>
+    <span>${ok ? `Janela das rotinas automáticas 06:00–08:00 · até 2 ao mesmo tempo · pedidos seus rodam a qualquer hora · último sinal ${relativo(-hbIdade * 1000)} · fuso America/Sao_Paulo`
+               : "O gateway do Hermes parece parado. Veja Detalhes técnicos abaixo ou peça ao Claude Code para verificar."}</span></div></div>`;
+}
+function horaDoJob(d, slug) {
+  const j = d.jobs.find(x => x.cliente === slug && x.ativo);
+  if (!j) return null;
+  const c = cronPartes(j.agenda); if (!c) return null;
+  return `${String(c.hora[0]).padStart(2, "0")}:${String(c.min[0]).padStart(2, "0")}`;
+}
+function semana(d) {
+  const hoje = new Date(d.agora); hoje.setHours(0, 0, 0, 0);
+  const fmt = iso => { const [a, m, dd] = iso.split("-"); return `${dd}/${m}`; };
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const dia = new Date(hoje); dia.setDate(hoje.getDate() + i);
+    const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, "0")}-${String(dia.getDate()).padStart(2, "0")}`;
+    const evs = (d.producoes || []).filter(p => p.dia_criacao === iso).map(p => {
+      const h = horaDoJob(d, p.cliente);
+      return `<div class="ev ${p.atrasada ? "vazio" : ""} ${h ? "" : "pausado"}"><b>${h || "sem rotina"} · ${esc(p.cliente_nome)}</b>
+        ${esc(p.tema)}<br><span class="meta">post ${fmt(p.data_post)}${p.atrasada ? " · atrasada" : ""}</span></div>`;
+    });
+    const rotulo = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : dia.toLocaleDateString("pt-BR", { weekday: "short" });
+    html += `<div class="dia ${i === 0 ? "hoje" : ""}"><div class="d">${rotulo} · ${dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</div>${evs.join("") || `<div class="meta" style="font-size:12px">sem criação</div>`}</div>`;
+  }
+  return html;
+}
+function cotaCard(d) {
+  const c = d.cota || {}, lim = d.limites || {};
+  if (!c.windows) return `<div class="vazio">Lendo a cota do ChatGPT… (atualiza a cada ~5 min)</div>`;
+  const jan = Object.fromEntries((c.windows || []).map(w => [(w.label || "").toLowerCase().startsWith("sess") ? "sessao" : "semanal", w]));
+  const hojeIso = new Date(d.agora).toISOString().slice(0, 10);
+  const autoHoje = (d.uso || []).filter(r => (r.ts || "").startsWith(hojeIso) && r.auto).length;
+  const bloco = (nome, w, limite, explic) => {
+    if (!w) return "";
+    const p = Number(w.used_percent || 0), cls = p >= limite ? "erro" : p >= limite - 15 ? "alerta" : "";
+    return `<div class="linha"><small>${nome}</small><span class="cota-num">${p.toFixed(0)}%</span> usado
+      <div class="barra"><i class="${cls}" style="width:${Math.min(p, 100)}%"></i><b style="left:${limite}%" title="limite das rotinas"></b></div>
+      <div class="rel">renova ${esc(dataHumana(w.resets_at))} · rotinas pausam em ${limite}% ${explic}</div></div>`;
+  };
+  const s = Number(jan.sessao?.used_percent || 0), w = Number(jan.semanal?.used_percent || 0);
+  const pausado = s >= lim.pausar_automatico_sessao_pct || w >= lim.pausar_automatico_semanal_pct || autoHoje >= lim.max_pecas_automaticas_por_dia;
+  return `<div class="cotas">
+      ${bloco("Sessão (janela de 5 h)", jan.sessao, lim.pausar_automatico_sessao_pct, "")}
+      ${bloco("Semana", jan.semanal, lim.pausar_automatico_semanal_pct, "(o resto fica para seus pedidos)")}
+      <div class="linha"><small>Peças automáticas hoje</small><span class="cota-num">${autoHoje}</span> de ${lim.max_pecas_automaticas_por_dia}
+        <div class="rel">plano ${esc(c.plan || "?")}${(c.details || []).length ? " · " + esc(c.details.join(" ")) : ""}</div></div>
+    </div>
+    <div class="aviso ${pausado ? "alerta" : "ok"}">${pausado ? "<b>Rotinas automáticas pausadas pelo limite.</b> As peças continuam na fila e saem na próxima rotina (ainda 1 dia antes do post). Seus pedidos diretos continuam funcionando."
+      : "<b>Rotinas liberadas.</b> Pedidos seus funcionam a qualquer hora; só recebem aviso se a cota passar de " + lim.avisar_manual_pct + "%."}</div>`;
+}
+function disjuntorBanner(d) {
+  if (!d.disjuntor) return "";
+  return `<div class="faixa erro" style="margin-bottom:18px"><span class="ic"></span><div>
+    <b>Disjuntor de segurança ligado desde ${esc(dataHumana(d.disjuntor.desde))}: rotinas automáticas pausadas</b>
+    <span>Motivo: ${esc(d.disjuntor.motivo)}. Seus pedidos pelo Claude continuam funcionando. Depois de verificar, peça ao Hermes:
+    "libera o disjuntor" (só é possível 15 min após o disparo).</span></div></div>`;
+}
+function segurancaCard(d) {
+  const ok = d.vigia && (Date.now() - new Date(d.vigia).getTime()) < 5 * 60 * 1000;
+  const cor = { DISJUNTOR: "erro", ROTINA: "alerta", LIBERADO: "ok" };
+  const lista = (d.alertas || []).slice().reverse().slice(0, 10).map(a =>
+    `<div class="aviso ${cor[a.nivel] || "alerta"}"><b>${esc(a.nivel)}</b> · ${esc(new Date(a.ts).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }))} — ${esc(a.motivo)} <span class="meta">→ ${esc(a.acao)}</span></div>`).join("");
+  return `<div class="linhas">
+      <div class="linha"><small>Vigia automático</small>${ok ? "✓ ativo" : "⚠ sem sinal"}<div class="rel">${d.vigia ? "última checagem " + relativo(new Date(d.vigia).getTime() - Date.now()) : "ainda não rodou"} · confere a cada minuto</div></div>
+      <div class="linha"><small>Disjuntor geral</small>${d.disjuntor ? "LIGADO (rotinas pausadas)" : "desligado (normal)"}<div class="rel">loops, criação em massa, cota disparando</div></div>
+      <div class="linha"><small>Limites por hora</small>${d.limites?.seguranca ? `${d.limites.seguranca.max_imagens_por_hora} imagens · ${d.limites.seguranca.max_pecas_por_hora} peças` : "100 imagens · 20 peças"}<div class="rel">por peça: até 8 renders/6 h · execução até 30 min</div></div>
+    </div>${lista || `<div class="aviso ok">Nenhum alerta. Tudo dentro dos limites.</div>`}`;
+}
+function usoTabela(d) {
+  const regs = (d.uso || []).slice().reverse().slice(0, 15);
+  if (!regs.length) return `<div class="vazio">Nenhuma peça registrada ainda. Cada criação passa a aparecer aqui com a cota depois dela.</div>`;
+  return `<div class="card"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Peça</th><th>Imagens</th><th>Origem</th><th>Sessão</th><th>Semana</th></tr></thead><tbody>
+    ${regs.map(r => `<tr><td>${esc(new Date(r.ts).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }))}</td><td>${esc(r.cliente)}</td>
+      <td>${esc(r.peca)}</td><td>${esc(r.imagens)}</td><td>${r.auto ? "rotina" : "pedido"}</td><td>${r.sessao_pct ?? "—"}%</td><td>${r.semanal_pct ?? "—"}%</td></tr>`).join("")}
+    </tbody></table></div>`;
+}function cardJob(j, d) {
+  const agora = new Date(d.agora).getTime();
+  const falhou = j.falhas_seguidas > 0 || (j.ultimo_status && j.ultimo_status !== "ok");
+  const chip = j.rodando ? `<span class="chip rodando">Produzindo agora</span>`
+             : !j.ativo ? `<span class="chip pausado">Pausado</span>`
+             : falhou ? `<span class="chip falha">Última execução falhou</span>`
+             : `<span class="chip ativo">Ativo</span>`;
+  const prox = j.proxima ? new Date(j.proxima).getTime() : null;
+  const ult = j.ultima ? new Date(j.ultima).getTime() : null;
+  let oQue;
+  if (!j.cliente) oQue = `<div class="aviso ok">Instrução: ${esc(j.instrucao)}</div>`;
+  else {
+    const prods = (d.producoes || []).filter(p => p.cliente === j.cliente);
+    const fmt = iso => { const [a, m, dd] = iso.split("-"); return `${dd}/${m}`; };
+    oQue = prods.length
+      ? `<div class="aviso ok"><b>Próximas criações (2 dias antes de cada post):</b><br>${prods.slice(0, 4).map(p =>
+          `${fmt(p.dia_criacao)} → ${esc(p.serie || "")} — ${esc(p.tema)} <span class="meta">(post ${fmt(p.data_post)}${p.atrasada ? ", atrasada" : ""})</span>`).join("<br>")}
+         <br><span class="meta">Cada peça vai para o Google Drive do cliente e é marcada como feita.</span></div>`
+      : `<div class="aviso alerta"><b>Nenhuma peça na fila do cronograma.</b> A rotina roda todo dia, mas só produz quando houver post em 2 dias;
+         sem peça, ela termina na hora sem gastar cota. Adicione peças ao cronograma (pelo menos 2 dias antes do post).</div>`;
+  }  const janela = foraDaJanela(j.agenda)
+    ? `<div class="aviso erro"><b>Fora da janela de criação (06:00–08:00).</b> Peça ao Hermes para mover esta rotina para uma vaga livre da manhã.</div>` : "";
+  oQue += janela;
+  const erro = falhou && j.ultimo_erro ? `<div class="aviso erro"><b>Erro da última execução:</b> ${esc(String(j.ultimo_erro).slice(0, 400))}</div>` : "";
+  const execs = (j.execucoes || []).map(e => `<details><summary>${quando(e.data)} · resultado</summary><div class="leg" style="padding:0 14px 14px">${esc(e.resposta)}</div></details>`).join("");
+  return `<div class="job">
+    <div class="topo-j"><h4>${esc(j.cliente_nome || j.nome)}</h4>${chip}<span class="meta">${esc(j.nome)}</span></div>
+    <div class="linhas">
+      <div class="linha"><small>Quando roda</small>${esc(cronHumano(j.agenda))}
+        <div class="rel">${j.tolerancia_min ? `se a fila atrasar, começa até ${tolAte(j.agenda, j.tolerancia_min)}` : "na fila da manhã"}</div></div>
+      <div class="linha"><small>Próxima execução</small>${j.ativo ? esc(dataHumana(j.proxima)) : "pausado"}
+        ${prox && j.ativo ? `<div class="rel">${relativo(prox - agora)}</div>` : ""}</div>
+      <div class="linha"><small>Última execução</small>${ult ? esc(dataHumana(j.ultima)) : "ainda não rodou"}
+        ${ult ? `<div class="rel">${relativo(ult - agora)} · ${j.ultimo_status === "ok" ? "✓ concluída" : "✗ " + esc(j.ultimo_status || "")}</div>` : ""}</div>
+      <div class="linha"><small>Como produz</small>Skill ${esc((j.skills || []).join(", "))}<div class="rel">Modelo ${esc(j.modelo || "padrão")} (fixado)</div></div>
+    </div>
+    ${oQue}${erro}
+    ${j.pausado_motivo ? `<div class="aviso alerta">Pausado: ${esc(j.pausado_motivo)}</div>` : ""}
+    <div class="instr">Instrução da rotina: “${esc(j.instrucao)}”</div>
+    ${execs ? `<h3 class="sub" style="margin-top:16px">Últimas execuções</h3>${execs}` : ""}
+  </div>`;
+}
+
+/* ---------- render ---------- */
+function render(d) {
+  dados = d;
+  $("#hora").textContent = "atualizado " + new Date(d.agora).toLocaleTimeString("pt-BR") + (d.tz ? " · " + d.tz : "");
+  $("#pilulas").innerHTML = pilulas(d);
+  $("#stcel").innerHTML = [...$("#pilulas").children].map(p => `<i class="${p.classList[1] || ""}" title="${esc(p.textContent)}"></i>`).join("");
+  $("#clientes").innerHTML = d.clientes.length ? d.clientes.map(cardCliente).join("") : `<div class="vazio">Nenhum cliente cadastrado.</div>`;
+  $("#filtro").innerHTML = ["todos", ...d.clientes.map(c => c.slug)].map(s =>
+    `<button data-c="${esc(s)}" class="${s === filtroCliente ? "ativo" : ""}">${s === "todos" ? "Todos" : esc(s)}</button>`).join("");
+  $("#filtro").querySelectorAll("button").forEach(b => b.onclick = () => { filtroCliente = b.dataset.c; render(dados); });
+  $("#pecas").innerHTML = pecas(d);
+  $("#faixa").innerHTML = faixa(d);
+  $("#semana").innerHTML = semana(d);
+  $("#cota").innerHTML = cotaCard(d);
+  $("#disjuntor").innerHTML = disjuntorBanner(d);
+  $("#seguranca").innerHTML = segurancaCard(d);
+  $("#uso").innerHTML = usoTabela(d);
+  $("#jobs").innerHTML = d.jobs.length ? d.jobs.map(j => cardJob(j, d)).join("")
+    : `<div class="vazio">Nenhuma rotina automática. Peça ao Hermes (pelo Claude) para programar um cliente.</div>`;
+  $("#cronlist").textContent = d.cli.cron_list || "(consultando…)";
+  $("#cronstatus").textContent = d.cli.cron_status || "(consultando…)";
+  $("#gateway").textContent = d.cli.gateway || "";
+  $("#exec").innerHTML = d.execucoes.length ? d.execucoes.map(e =>
+    `<details><summary>${quando(e.data)} · ${esc(e.arquivo)}</summary><pre>${esc(e.texto)}</pre></details>`).join("")
+    : `<div class="vazio">Nenhuma execução de cron registrada ainda.</div>`;
+  $("#aprend").textContent = d.aprendizados || "(vazio)";
+  $("#notastxt").textContent = d.notas || "(vazio)";
+}
+
+$("#pecas").addEventListener("click", async e => {
+  const todas = e.target.closest("[data-baixar-todas]");
+  if (todas) return baixarTodas(+todas.dataset.baixarTodas, todas);
+  const um = e.target.closest("a.baixa1");
+  if (um && CELULAR) { e.preventDefault(); return salvarNoCelular([pecasAtuais[+um.dataset.k].s.imagens[+um.dataset.i]], um); }
+  const cop = e.target.closest("[data-copiar]");
+  if (cop) {
+    try { await navigator.clipboard.writeText(pecasAtuais[+cop.dataset.copiar].s.legenda); cop.textContent = "Legenda copiada ✓"; }
+    catch (err) { cop.textContent = "Não foi possível copiar"; }
+    return setTimeout(() => cop.textContent = "Copiar legenda", 2000);
+  }
+  const im = e.target.closest("img[data-p]"); if (!im) return;
+  const k = +im.dataset.p;
+  lupaLista = pecasAtuais[k].s.imagens; lupaI = +im.dataset.i; abrir();
+});
+function abrir() {
+  $("#lupa img").src = arq(lupaLista[lupaI]);
+  $("#lupa .baixar-l").href = arqBaixar(lupaLista[lupaI]);
+  $("#lupa .info").textContent = `${lupaI + 1} / ${lupaLista.length}`;
+  $("#lupa").classList.add("aberta");
+}
+$("#lupa .esq").onclick = e => { e.stopPropagation(); lupaI = (lupaI - 1 + lupaLista.length) % lupaLista.length; abrir(); };
+$("#lupa .dir").onclick = e => { e.stopPropagation(); lupaI = (lupaI + 1) % lupaLista.length; abrir(); };
+$("#lupa .baixar-l").onclick = e => {
+  e.stopPropagation();
+  if (CELULAR) { e.preventDefault(); salvarNoCelular([lupaLista[lupaI]], e.currentTarget); }
+};
+if (CELULAR) $("#lupa .baixar-l").textContent = "⬇ Salvar nas Fotos";
+$("#lupa").onclick = () => $("#lupa").classList.remove("aberta");
+document.addEventListener("keydown", e => {
+  if (!$("#lupa").classList.contains("aberta")) return;
+  if (e.key === "Escape") $("#lupa").classList.remove("aberta");
+  if (e.key === "ArrowRight") $("#lupa .dir").click();
+  if (e.key === "ArrowLeft") $("#lupa .esq").click();
+});
+
+async function carregar() {
+  try { const r = await fetch("/api/estado", { cache: "no-store" }); render(await r.json()); }
+  catch (e) { $("#hora").textContent = "sem conexão — tentando de novo"; }
+}
+carregar(); setInterval(carregar, 60000);
+
+// ---------- Pedidos ao Hermes (área com senha) ----------
+const P = { logado: false, conversas: [], atual: null, conv: null, anexos: [], timer: 0, enviando: false };
+const api = async (url, corpo) => {
+  const r = await fetch(url, corpo === undefined ? { cache: "no-store" } :
+    { method: "POST", headers: { "Content-Type": "application/json", "X-Painel": "1" }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && url !== "/api/login") { P.logado = false; pedRender(); }
+  if (!r.ok) throw new Error(j.erro || "HTTP " + r.status);
+  return j;
+};
+const ROTULO = { "rodando": "trabalhando", "na fila": "na fila", "concluido": "concluído", "erro": "erro", "cancelado": "cancelado", "interrompido": "interrompido" };
+const ATALHOS = [
+  ["Produzir próxima peça", c => `Produza agora a próxima peça pendente do cronograma${c ? "" : " (diga de qual cliente)"} e mande para o Drive.`],
+  ["Refazer peça", () => "Refaça a peça <nome da pasta ou data> com esta mudança: "],
+  ["Mudar algo na peça", () => "Na peça <nome/data>, mude: "],
+  ["Cliente novo", () => "Cadastre o cliente novo <Nome> a partir da pasta do Drive \"Clientes e Projetos/<pasta>\" e crie a rotina."],
+  ["Cronograma", () => "Atualize o cronograma com isto: "],
+  ["Cota do ChatGPT", () => "Como está a cota do ChatGPT e o disjuntor de segurança?"],
+];
+function pedClientes() { return (dados?.clientes || []).map(c => [c.slug, c.nome]); }
+const fmtRotulo = f => `${f.nome} (${f.tamanho})`;
+function fmtDoCliente(slug) { return (dados?.clientes || []).find(c => c.slug === slug)?.formatos || []; }
+function fmtSel(slug) {                       // formatos marcados para o próximo pedido (padrão: os ativos)
+  P.fmtSel = P.fmtSel || {};
+  if (!P.fmtSel[slug]) P.fmtSel[slug] = new Set(fmtDoCliente(slug).filter(f => f.ativo !== false).map(fmtRotulo));
+  return P.fmtSel[slug];
+}
+function fmtLinha(slug) {
+  if (!slug) return "";
+  const fs = fmtDoCliente(slug), sel = fmtSel(slug);
+  return `<div class="linha"><span class="fmt-rot">Formatos:</span>
+    ${fs.map(f => `<button class="btn chip fmt ${sel.has(fmtRotulo(f)) ? "on" : ""}" data-fmt="${esc(fmtRotulo(f))}">${esc(f.nome)}<small>${esc(f.tamanho)}</small></button>`).join("")
+      || '<span class="fmt-rot">nenhum cadastrado (sai no tamanho do template)</span>'}
+    <button class="btn chip" id="pedFmtEd">✎ Editar formatos</button></div>`;
+}
+function imagensDoTexto(txt) {      // pastas de saída citadas na resposta -> miniaturas
+  const out = [], vistos = new Set();
+  for (const m of (txt || "").matchAll(/saida\/([a-z0-9-]+)\/([A-Za-z0-9._-]+)/g)) {
+    const c = (dados?.clientes || []).find(x => x.slug === m[1]); const s = c?.saidas.find(x => x.nome === m[2].replace(/\/$/, ""));
+    if (s && !vistos.has(s.nome)) { vistos.add(s.nome); out.push(...s.imagens); }
+  }
+  return out.slice(0, 16);
+}
+function pedLogin() {
+  return `<div class="login"><h3>Entrar no Hermes</h3>
+    <p>Esta área manda pedidos ao Hermes, por isso cada pessoa da equipe tem o seu login. Quem cria os acessos é o
+    admin, na tela “Equipe”.</p>
+    <input id="pedUsuario" placeholder="E-mail ou usuário" autocomplete="username" >
+    <input type="password" id="pedSenha" placeholder="Senha" autocomplete="current-password">
+    <button class="btn prim" id="pedEntrar">Entrar</button><small id="pedErro" style="color:var(--erro)"></small></div>`;
+}
+async function pedEu() { try { const r = await api("/api/eu"); P.logado = r.logado; P.eu = r.logado ? r : null; } catch (e) {} }
+async function pedTrocarSenha(primeira) {
+  const atual = prompt(primeira ? "Primeiro acesso: troque a senha que você recebeu.\nSenha atual:" : "Senha atual:"); if (atual === null) return;
+  const nova = prompt("Nova senha (mínimo 8 caracteres):"); if (!nova) return;
+  try { await api("/api/senha", { atual, nova }); toast("Senha trocada. Entre de novo com a nova senha.", 6000); P.logado = false; pedRender(); }
+  catch (e) { toast(e.message, 6000); }
+}
+function telaEmpresa() {
+  return `<div class="form"><h3>Nova empresa</h3>
+    <small>O Hermes cadastra a empresa com a skill de cliente novo: lê o material, cria marca, cronograma e (se houver calendário) a rotina diária.</small>
+    <div class="duas2"><label>Nome da empresa *<input id="emNome" placeholder="Ex.: Padaria Bom Dia"></label>
+      <label>Pasta no Google Drive<input id="emPasta" placeholder="Clientes e Projetos/Padaria Bom Dia"></label></div>
+    <div class="duas2"><label>Segmento<input id="emSeg" placeholder="Ex.: padaria e confeitaria"></label>
+      <label>Cidade<input id="emCidade" placeholder="Ex.: Porto Nacional - TO"></label></div>
+    <div class="duas2"><label>Instagram<input id="emInsta" placeholder="@perfil"></label>
+      <label>WhatsApp<input id="emZap" placeholder="(63) 9...."></label></div>
+    <label>Formatos (Nome=LARGURAxALTURA, separados por ;)<input id="emFmt" value="Feed=1080x1350"></label>
+    <label>Observações (tom, ofertas, o que evitar, calendário colado aqui…)<textarea id="emObs"></textarea></label>
+    <div class="linha" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer;display:inline-flex"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg> Anexar logo, modelos, calendário<input type="file" id="emArq" multiple hidden accept="image/*,.pdf,.csv,.txt,.md,.json,.xlsx,.docx,.zip"></label>
+      <span class="anexos-sel">${P.anexos.map(a => `<span>📎 ${esc(a.nome)}</span>`).join("")}</span></div>
+    <div style="display:flex;gap:8px"><button class="btn" id="emVoltar">Voltar</button><button class="btn prim" id="emCriar" style="margin-left:auto">Cadastrar empresa</button></div>
+  </div>`;
+}
+function telaEquipe() {
+  const us = P.usuarios || [];
+  return `<div class="form equipe"><h3>Equipe</h3>
+    ${P.senhaNova ? `<div class="senha-box">Senha de <b>${esc(P.senhaNova.login)}</b>: <code>${esc(P.senhaNova.senha)}</code><br>
+      <small>Copie e mande para a pessoa agora: ela não aparece de novo. No primeiro acesso o painel pede para trocar.</small></div>` : ""}
+    <table><tr><th>Nome</th><th>Login</th><th>Papel</th><th></th></tr>
+    ${us.map(u => `<tr><td>${esc(u.nome)}</td><td>${esc(u.login)}</td><td>${u.papel === "admin" ? "admin" : "equipe"}${u.trocar ? " · <small>senha provisória</small>" : ""}</td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn chip" data-us="${esc(u.id)}" data-acao="senha">Gerar nova senha</button>
+      ${u.id !== P.eu?.id ? `<button class="btn chip perigo" data-us="${esc(u.id)}" data-acao="remover">Remover</button>` : ""}</td></tr>`).join("")}</table>
+    <h3 style="margin-top:8px">Adicionar pessoa</h3>
+    <div class="duas2"><label>E-mail (vira o login)<input id="usLogin" placeholder="nome@gmail.com"></label>
+      <label>Nome<input id="usNome" placeholder="Nome da pessoa"></label></div>
+    <label>Papel<select id="usPapel"><option value="equipe">Equipe (faz pedidos e cadastra empresas)</option><option value="admin">Admin (também gerencia a equipe)</option></select></label>
+    <div style="display:flex;gap:8px"><button class="btn" id="usVoltar">Voltar</button><button class="btn prim" id="usCriar" style="margin-left:auto">Criar acesso</button></div>
+  </div>`;
+}
+function pedRender() {
+  const el = $("#ped"); if (!el) return;
+  if (!P.logado) {
+    el.innerHTML = pedLogin();
+    const ir = async () => { try { await api("/api/login", { usuario: $("#pedUsuario").value, senha: $("#pedSenha").value });
+                               await pedEu(); await pedLista(); pedRender(); if (P.eu?.trocar) pedTrocarSenha(true); }
+                             catch (e) { $("#pedErro").textContent = e.message; } };
+    $("#pedEntrar").onclick = ir; $("#pedSenha").onkeydown = e => { if (e.key === "Enter") ir(); };
+    return;
+  }
+  const c = P.conv;
+  const lista = P.conversas.map(x => `<button class="conv ${x.id === P.atual ? "ativo" : ""}" data-id="${esc(x.id)}">
+      <b><span class="bolinha ${esc((x.estado || "").replace(" ", "-"))}"></span>${esc(x.titulo)}</b>
+      <small>${esc(x.cliente || "geral")} · ${x.atualizado ? quando(x.atualizado) : ""}</small></button>`).join("");
+  const msgs = (c?.mensagens || []).map(m => {
+    const mini = m.de === "hermes" ? imagensDoTexto(m.texto) : [];
+    return `<div class="msg ${m.de}"><div class="tx">${esc(m.texto)}</div>
+      ${(m.formatos || []).length ? `<div class="anx">${m.formatos.map(f => `<span>🖼 ${esc(f)}</span>`).join("")}</div>` : ""}
+      ${(m.anexos || []).length ? `<div class="anx">${m.anexos.map(a => `<span>📎 ${esc(a.split(/[\/]/).pop().replace(/^\d{8}-\d{6}-/, ""))}</span>`).join("")}</div>` : ""}
+      ${mini.length ? `<div class="mini">${mini.map((p, i) => `<img loading="lazy" src="${arq(p)}" data-l="${esc(JSON.stringify(mini))}" data-i="${i}">`).join("")}</div>` : ""}
+      <span class="meta">${m.de === "voce" ? (m.autor && m.autor_login !== P.eu?.login ? esc(m.autor) : "você") : m.de}${m.ts ? " · " + quando(m.ts) : ""}${m.duracao_s ? ` · ${Math.round(m.duracao_s / 60) || "<1"} min, ${m.acoes} ações` : ""}</span></div>`;
+  }).join("");
+  const ativo = c && (c.estado === "rodando" || c.estado === "na fila");
+  const prog = ativo ? `<div class="trab"><span class="girando"></span>${c.estado === "na fila" ? "Na fila: o Hermes já está com 2 pedidos." :
+      `Hermes trabalhando… ${c.inicio ? Math.max(1, Math.round((Date.now() / 1000 - c.inicio) / 60)) + " min" : ""}`}
+      ${(c.progresso || []).length ? `<ol>${c.progresso.slice(-12).map(p => `<li>${esc(p.acao)}</li>`).join("")}</ol>` : ""}
+      ${c.parcial ? `<div style="margin-top:6px;white-space:pre-wrap">${esc(c.parcial.slice(-600))}</div>` : ""}</div>` : "";
+  const cli = P.cliente ?? (c?.cliente || "");
+  el.innerHTML = `<div class="ped">
+    <div class="ped-lista"><div class="ola" data-ini="${esc((P.eu?.nome || "?").trim().charAt(0).toUpperCase())}">Olá, ${esc(P.eu?.nome || "")}</div><button class="btn nova" id="pedNova">+ Nova conversa</button>
+      <button class="btn nova" id="pedEmpresa">+ Nova empresa</button>${lista || '<small style="color:var(--fraco)">Nenhuma conversa ainda.</small>'}
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${P.eu?.papel === "admin" ? '<button class="btn chip" id="pedEquipe">Equipe</button>' : ""}<button class="btn chip" id="pedSenhaBtn">Trocar senha</button><button class="btn chip" id="pedSair">Sair</button></div></div>
+    <div class="ped-chat">
+      <div class="msgs" id="pedMsgs">${msgs || `<div class="msg sistema"><b>O que o Hermes pode fazer agora?</b><br>Produzir peças, refazer e ajustar textos, cadastrar empresas, atualizar cronogramas.<br>Escolha o cliente, use um atalho ou escreva. Fotos, PDFs e calendários você anexa pelo 📎.</div>`}${prog}</div>
+      <div class="compor">
+        <div class="linha">
+          <select id="pedCli"><option value="">Cliente: geral</option>${pedClientes().map(([s, n]) => `<option value="${esc(s)}" ${s === cli ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+          ${ATALHOS.map((a, i) => `<button class="btn chip" data-at="${i}">${esc(a[0])}</button>`).join("")}
+        </div>
+        ${fmtLinha(cli)}
+        <div class="anexos-sel">${P.anexos.map(a => `<span>📎 ${esc(a.nome)}</span>`).join("")}</div>
+        <div class="caixa">
+          <label class="btn" style="cursor:pointer;padding:9px 11px" title="Anexar arquivos"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><input type="file" id="pedArq" multiple hidden accept="image/*,.pdf,.csv,.txt,.md,.json,.xlsx,.docx,.zip"></label>
+          <textarea id="pedTxt" rows="2" placeholder="Escreva o pedido para o Hermes… (Ctrl+Enter envia)">${esc(P.rascunho || "")}</textarea>
+          ${ativo ? `<button class="btn perigo" id="pedCancelar">Cancelar</button>` : ""}
+          <button class="btn prim" id="pedEnviar" ${ativo || P.enviando ? "disabled" : ""}>${P.enviando ? "Enviando…" : "Enviar"}</button>
+        </div>
+      </div>
+    </div></div>`;
+  if (P.modo === "empresa" || P.modo === "equipe") {
+    el.querySelector(".ped-chat").innerHTML = P.modo === "empresa" ? telaEmpresa() : telaEquipe();
+    pedLigarLateral(); P.modo === "empresa" ? pedLigarEmpresa() : pedLigarEquipe(); return;
+  }
+  const box = $("#pedMsgs"); box.scrollTop = box.scrollHeight;
+  $("#pedTxt").oninput = e => P.rascunho = e.target.value;
+  $("#pedTxt").onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#pedEnviar")?.click(); };
+  $("#pedCli").onchange = e => { P.cliente = e.target.value; P.rascunho = $("#pedTxt").value; pedRender(); };
+  document.querySelectorAll("#ped [data-fmt]").forEach(b => b.onclick = () => {
+    const s = fmtSel(cli); s.has(b.dataset.fmt) ? s.delete(b.dataset.fmt) : s.add(b.dataset.fmt);
+    P.rascunho = $("#pedTxt").value; pedRender(); });
+  $("#pedFmtEd") && ($("#pedFmtEd").onclick = async () => {
+    const atual = fmtDoCliente(cli).map(f => `${f.nome}=${f.tamanho}`).join("; ");
+    const txt = prompt("Formatos deste cliente, separados por ponto e vírgula (Nome=LARGURAxALTURA).\nEx.: Feed=1080x1350; Telão 4:2=1920x960; Faixa=1176x330", atual || "Feed=1080x1350");
+    if (txt === null) return;
+    const formatos = txt.split(";").map(x => x.trim()).filter(Boolean).map(x => { const [n, tm] = x.split("="); return { nome: (n || "").trim(), tamanho: (tm || "").trim(), ativo: true }; });
+    try { await api("/api/formatos", { cliente: cli, formatos }); delete (P.fmtSel || {})[cli]; await carregar(); toast("Formatos salvos."); }
+    catch (e) { toast(e.message, 7000); }
+    P.rascunho = $("#pedTxt").value; pedRender();
+  });
+  document.querySelectorAll("#ped .conv").forEach(b => b.onclick = () => pedAbrir(b.dataset.id));
+  document.querySelectorAll("#ped [data-at]").forEach(b => b.onclick = () => {
+    const t = ATALHOS[+b.dataset.at][1]($("#pedCli").value); P.rascunho = t; $("#pedTxt").value = t; $("#pedTxt").focus(); });
+  document.querySelectorAll("#ped .mini img").forEach(im => im.onclick = () => { lupaLista = JSON.parse(im.dataset.l); lupaI = +im.dataset.i; abrir(); });
+  pedLigarLateral();
+  $("#pedNova").onclick = () => { P.atual = null; P.conv = null; P.anexos = []; P.rascunho = ""; P.cliente = ""; pedRender(); };
+  $("#pedSair").onclick = async () => { await api("/api/sair", {}); P.logado = false; pedRender(); };
+
+  $("#pedArq").onchange = async e => {
+    for (const f of e.target.files) {
+      try {
+        toast(`Enviando ${f.name}…`, 0);
+        const r = await fetch(`/api/anexo?cliente=${encodeURIComponent($("#pedCli").value)}`,
+          { method: "POST", headers: { "X-Painel": "1", "X-Nome": encodeURIComponent(f.name) }, body: f });
+        const j = await r.json(); if (!r.ok) throw new Error(j.erro || "falhou");
+        P.anexos.push({ nome: f.name, caminho: j.caminho }); toast(`${f.name} anexado.`);
+      } catch (err) { toast(`${f.name}: ${err.message}`, 6000); }
+    }
+    P.rascunho = $("#pedTxt").value; pedRender();
+  };
+  $("#pedCancelar") && ($("#pedCancelar").onclick = async () => { await api("/api/cancelar", { conversa: P.atual }); pedAbrir(P.atual); });
+  $("#pedEnviar").onclick = async () => {
+    const texto = $("#pedTxt").value.trim(); if (!texto) return toast("Escreva o pedido.");
+    P.enviando = true; pedRender();
+    try {
+      const slug = $("#pedCli").value;
+      const c2 = await api("/api/enviar", { conversa: P.atual, texto, cliente: slug, anexos: P.anexos.map(a => a.caminho),
+                                            formatos: slug ? [...fmtSel(slug)] : [] });
+      P.atual = c2.id; P.conv = c2; P.anexos = []; P.rascunho = "";
+    } catch (e) { toast(e.message, 6000); }
+    P.enviando = false; await pedLista(); pedRender(); pedAcompanhar();
+  };
+}
+function pedLigarLateral() {
+  document.querySelectorAll("#ped .conv").forEach(b => b.onclick = () => { P.modo = ""; pedAbrir(b.dataset.id); });
+  $("#pedNova").onclick = () => { P.modo = ""; P.atual = null; P.conv = null; P.anexos = []; P.rascunho = ""; P.cliente = ""; pedRender(); };
+  $("#pedEmpresa").onclick = () => { P.modo = "empresa"; P.anexos = []; pedRender(); };
+  $("#pedEquipe") && ($("#pedEquipe").onclick = async () => { P.modo = "equipe"; P.senhaNova = null; await pedUsuarios(); pedRender(); });
+  $("#pedSair").onclick = async () => { await api("/api/sair", {}); P.logado = false; P.eu = null; pedRender(); };
+  $("#pedSenhaBtn").onclick = () => pedTrocarSenha(false);
+}
+async function pedUsuarios() { try { P.usuarios = (await api("/api/usuarios")).usuarios; } catch (e) { toast(e.message); } }
+function pedLigarEquipe() {
+  $("#usVoltar").onclick = () => { P.modo = ""; P.senhaNova = null; pedRender(); };
+  $("#usCriar").onclick = async () => {
+    const login = $("#usLogin").value.trim();
+    try { const r = await api("/api/usuarios/criar", { login, nome: $("#usNome").value.trim(), papel: $("#usPapel").value });
+          P.senhaNova = { login, senha: r.senha }; await pedUsuarios(); pedRender(); }
+    catch (e) { toast(e.message, 6000); }
+  };
+  document.querySelectorAll("#ped [data-acao]").forEach(b => b.onclick = async () => {
+    const u = (P.usuarios || []).find(x => x.id === b.dataset.us); if (!u) return;
+    if (b.dataset.acao === "remover") {
+      if (!confirm(`Remover o acesso de ${u.nome} (${u.login})?`)) return;
+      try { await api("/api/usuarios/remover", { id: u.id }); toast("Acesso removido."); } catch (e) { toast(e.message, 6000); }
+      P.senhaNova = null;
+    } else {
+      if (!confirm(`Gerar uma senha nova para ${u.nome}? A atual deixa de funcionar.`)) return;
+      try { const r = await api("/api/usuarios/senha", { id: u.id }); P.senhaNova = { login: u.login, senha: r.senha }; } catch (e) { toast(e.message, 6000); }
+    }
+    await pedUsuarios(); pedRender();
+  });
+}
+function pedLigarEmpresa() {
+  const guardar = () => { P.emp = { nome: $("#emNome").value, pasta: $("#emPasta").value, seg: $("#emSeg").value, cidade: $("#emCidade").value,
+                                    insta: $("#emInsta").value, zap: $("#emZap").value, fmt: $("#emFmt").value, obs: $("#emObs").value }; };
+  const e = P.emp || {};
+  [["emNome", "nome"], ["emPasta", "pasta"], ["emSeg", "seg"], ["emCidade", "cidade"], ["emInsta", "insta"], ["emZap", "zap"], ["emFmt", "fmt"], ["emObs", "obs"]]
+    .forEach(([id, k]) => { if (e[k] !== undefined) $("#" + id).value = e[k]; });
+  $("#emNome").oninput = () => { if (!$("#emPasta").dataset.mexeu) $("#emPasta").value = $("#emNome").value ? "Clientes e Projetos/" + $("#emNome").value : ""; };
+  $("#emPasta").oninput = () => { $("#emPasta").dataset.mexeu = 1; };
+  $("#emVoltar").onclick = () => { P.modo = ""; pedRender(); };
+  $("#emArq").onchange = async ev => {
+    guardar();
+    for (const f of ev.target.files) {
+      try { toast(`Enviando ${f.name}…`, 0);
+        const r = await fetch(`/api/anexo?cliente=`, { method: "POST", headers: { "X-Painel": "1", "X-Nome": encodeURIComponent(f.name) }, body: f });
+        const j = await r.json(); if (!r.ok) throw new Error(j.erro || "falhou"); P.anexos.push({ nome: f.name, caminho: j.caminho }); toast(`${f.name} anexado.`); }
+      catch (err) { toast(`${f.name}: ${err.message}`, 6000); }
+    }
+    pedRender();
+  };
+  $("#emCriar").onclick = async () => {
+    guardar(); const d = P.emp;
+    const formatos = d.fmt.split(";").map(x => x.trim()).filter(Boolean).map(x => { const [n, tm] = x.split("="); return { nome: (n || "").trim(), tamanho: (tm || "").trim() }; });
+    try {
+      const c = await api("/api/empresa", { nome: d.nome, pasta_drive: d.pasta, segmento: d.seg, cidade: d.cidade, instagram: d.insta,
+                                            whatsapp: d.zap, observacoes: d.obs, formatos, anexos: P.anexos.map(a => a.caminho) });
+      P.modo = ""; P.emp = null; P.anexos = []; P.atual = c.id; P.conv = c; await pedLista(); pedRender(); pedAcompanhar();
+      toast("Pedido de cadastro enviado ao Hermes.");
+    } catch (err) { toast(err.message, 6000); }
+  };
+}
+async function pedLista() { try { P.conversas = (await api("/api/conversas")).conversas; } catch (e) {} }
+async function pedAbrir(id) {
+  P.atual = id; try { P.conv = await api("/api/conversa?id=" + encodeURIComponent(id)); } catch (e) { P.conv = null; }
+  P.cliente = P.conv?.cliente || "";
+  P.anexos = []; pedRender(); pedAcompanhar();
+}
+function pedAcompanhar() {
+  clearTimeout(P.timer);
+  if (!P.conv || !["rodando", "na fila"].includes(P.conv.estado)) return;
+  P.timer = setTimeout(async () => {
+    const antes = P.conv.estado;
+    try { P.conv = await api("/api/conversa?id=" + encodeURIComponent(P.atual)); } catch (e) {}
+    if (P.conv && P.conv.estado !== antes) { await pedLista(); if (!["rodando", "na fila"].includes(P.conv.estado)) carregar(); }
+    if ($("#pedidos").classList.contains("ativo") && !P.modo && document.activeElement?.id !== "pedTxt") pedRender();
+    pedAcompanhar();
+  }, 2500);
+}
+(async () => { await pedEu(); if (P.logado) await pedLista(); pedRender(); })();
+</script>
+</body>
+</html>

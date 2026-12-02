@@ -1,0 +1,17 @@
+#!/bin/sh
+# Executor de scripts longos via Scheduled Task do Coolify (limite de 255 caracteres por comando).
+#   ops put <nome> <pedaco-base64>   acrescenta um pedaco
+#   ops run <nome>                   decodifica e roda como hermes (depois apaga)
+#   ops clear <nome>                 descarta
+set -eu
+D=/opt/data/.ops
+mkdir -p "$D"; chown hermes:hermes "$D"; chmod 700 "$D"
+acao="$1"; nome="$(echo "$2" | tr -cd 'a-zA-Z0-9_-')"
+case "$acao" in
+  put) printf %s "$3" >> "$D/$nome.b64" ;;
+  run) base64 -d "$D/$nome.b64" > "$D/$nome.sh"; rm -f "$D/$nome.b64"; chown hermes:hermes "$D/$nome.sh"
+       cd /opt/data; export HOME=/opt/data
+       if /command/s6-setuidgid hermes sh "$D/$nome.sh"; then rc=0; else rc=$?; fi
+       rm -f "$D/$nome.sh"; exit $rc ;;
+  clear) rm -f "$D/$nome.b64" "$D/$nome.sh" ;;
+esac

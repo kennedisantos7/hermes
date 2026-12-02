@@ -1,0 +1,64 @@
+# Hermes Criativos - imagem baseada na oficial do Hermes Agent
+# Gerado por build-dockerfile.ps1 (os arquivos-semente entram embutidos em base64)
+FROM nousresearch/hermes-agent:v0.23.3@sha256:3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355
+USER root
+
+# Diagnostico do host (aparece no log do deploy): RAM, CPU, disco
+RUN echo "=== HOST ===" && head -3 /proc/meminfo && echo "CPUs: $(nproc)" && df -h / | tail -1 && uname -r
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium rclone tzdata python3-venv \
+      fonts-liberation fonts-noto-core fonts-noto-color-emoji ca-certificates curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && chromium --version && rclone version | head -1
+
+RUN /usr/bin/python3 -m venv /opt/criativos-venv \
+ && /opt/criativos-venv/bin/pip install --no-cache-dir playwright \
+ && /opt/criativos-venv/bin/python -c "import importlib.metadata as m; print('playwright', m.version('playwright'))"
+
+ENV RCLONE_CONFIG=/opt/data/.config/rclone/rclone.conf \
+    TZ=America/Sao_Paulo \
+    CRIATIVOS_DIR=/opt/data/criativos \
+    CHROMIUM_PATH=/usr/bin/chromium
+
+# Pacote do sistema: semente do volume, scripts, painel e teste (um unico .tar.gz em base64)
+__PACOTE_RUNS__
+RUN mkdir -p /tmp/pacote /opt/criativos-seed /opt/criativos-painel \
+ && base64 -d /tmp/pacote.b64 | tar -xJ -C /tmp/pacote && rm -f /tmp/pacote.b64 \
+ && mv /tmp/pacote/criativos /opt/criativos-seed/criativos \
+ && mv /tmp/pacote/smoke_test.py /opt/criativos-seed/smoke_test.py \
+ && install -m 755 /tmp/pacote/bin/* /usr/local/bin/ \
+ && install -m 755 /tmp/pacote/init/03-criativos-seed /etc/cont-init.d/03-criativos-seed \
+ && mv /tmp/pacote/init/hermes-mcp-run /opt/criativos-seed/hermes-mcp-run \
+ && rm -rf /tmp/pacote \
+ && find /opt/criativos-seed -type d -exec chmod 755 {} + \
+ && find /opt/criativos-seed -type f -exec chmod 644 {} + \
+ && mkdir -p /etc/s6-overlay/s6-rc.d/criativos-painel/dependencies.d \
+ && echo longrun > /etc/s6-overlay/s6-rc.d/criativos-painel/type \
+ && touch /etc/s6-overlay/s6-rc.d/criativos-painel/dependencies.d/legacy-cont-init \
+ && touch /etc/s6-overlay/s6-rc.d/user/contents.d/criativos-painel \
+ && printf '#!/command/with-contenv sh\ncd /opt/data\nexport HOME=/opt/data\nexec /command/s6-setuidgid hermes /opt/criativos-venv/bin/python /opt/criativos-painel/server.py 2>&1\n' > /etc/s6-overlay/s6-rc.d/criativos-painel/run \
+ && chmod 755 /etc/s6-overlay/s6-rc.d/criativos-painel/run \
+ && mkdir -p /etc/s6-overlay/s6-rc.d/hermes-mcp/dependencies.d \
+ && echo longrun > /etc/s6-overlay/s6-rc.d/hermes-mcp/type \
+ && touch /etc/s6-overlay/s6-rc.d/hermes-mcp/dependencies.d/legacy-cont-init \
+ && touch /etc/s6-overlay/s6-rc.d/user/contents.d/hermes-mcp \
+ && install -m 755 /opt/criativos-seed/hermes-mcp-run /etc/s6-overlay/s6-rc.d/hermes-mcp/run \
+ && mkdir -p /etc/s6-overlay/s6-rc.d/criativos-vigia/dependencies.d \
+ && echo longrun > /etc/s6-overlay/s6-rc.d/criativos-vigia/type \
+ && touch /etc/s6-overlay/s6-rc.d/criativos-vigia/dependencies.d/legacy-cont-init \
+ && touch /etc/s6-overlay/s6-rc.d/user/contents.d/criativos-vigia \
+ && printf '#!/command/with-contenv sh\ncd /opt/data\nexport HOME=/opt/data\nexec /command/s6-setuidgid hermes /usr/local/bin/criativos-vigia 2>&1\n' > /etc/s6-overlay/s6-rc.d/criativos-vigia/run \
+ && chmod 755 /etc/s6-overlay/s6-rc.d/criativos-vigia/run
+
+# Fase 6 - ponte hermes-mcp (comunidade, Apache-2.0), versao fixa, venv proprio
+RUN /usr/bin/python3 -m venv /opt/hermes-mcp-venv \
+ && /opt/hermes-mcp-venv/bin/pip install --no-cache-dir "hermes-mcp==0.4.0" "mcp<2" \
+ && /opt/hermes-mcp-venv/bin/hermes-mcp --help > /tmp/mcp-help.txt \
+ && head -15 /tmp/mcp-help.txt && rm -f /tmp/mcp-help.txt
+
+# Fase 3.4 - teste do render.py (template + fundo + logo -> PNG 1080x1350)
+RUN /opt/criativos-venv/bin/python /opt/criativos-seed/smoke_test.py
+
+EXPOSE 8080
+CMD ["/usr/local/bin/criativos-start"]

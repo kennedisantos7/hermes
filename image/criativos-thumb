@@ -1,0 +1,22 @@
+#!/opt/criativos-venv/bin/python
+"""criativos-thumb <png> [largura]  -> imprime miniatura JPEG em base64 entre marcadores.
+Usado para revisar as artes pela API do Coolify (sem acesso a arquivos)."""
+import base64
+import sys
+from playwright.sync_api import sync_playwright
+
+caminho = sys.argv[1]
+largura = int(sys.argv[2]) if len(sys.argv) > 2 else 432
+img = base64.b64encode(open(caminho, "rb").read()).decode()
+html = ('<body style="margin:0"><img id="i" style="display:block;width:%dpx" '
+        'src="data:image/png;base64,%s"></body>' % (largura, img))
+with sync_playwright() as pw:
+    nav = pw.chromium.launch(executable_path="/usr/bin/chromium", chromium_sandbox=False,
+                             args=["--no-sandbox", "--disable-dev-shm-usage"])
+    pag = nav.new_page(viewport={"width": largura, "height": 100})
+    pag.set_content(html)
+    jpg = pag.locator("#i").screenshot(type="jpeg", quality=72)
+    nav.close()
+print("THUMB-BEGIN")
+print(base64.b64encode(jpg).decode())
+print("THUMB-END")

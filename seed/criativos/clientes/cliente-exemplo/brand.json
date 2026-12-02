@@ -1,0 +1,9 @@
+{
+  "nome": "Cliente Exemplo",
+  "logo": "logo.png",
+  "cor_primaria": "#1F3A8A",
+  "cor_secundaria": "#F59E0B",
+  "cor_texto": "#FFFFFF",
+  "fonte_titulo": "Poppins",
+  "fonte_texto": "Inter"
+}

@@ -1,0 +1,32 @@
+#!/bin/sh
+# criativos-diag <fase>  -> verificacoes de cada fase (saida no log da Scheduled Task)
+export HOME=/opt/data
+hx() { /usr/local/bin/hx "$@"; }
+case "${1:-geral}" in
+  fase0|geral)
+    echo "== usuario"; id hermes
+    echo "== fuso"; date; echo "TZ=$TZ"
+    echo "== memoria (host)"; head -3 /proc/meminfo
+    echo "== limite de memoria do container"; cat /sys/fs/cgroup/memory.max 2>/dev/null
+    echo "== criativos"; ls -la /opt/data/criativos; ls -la /opt/data/criativos/clientes/*
+    echo "== skills.external_dirs"; grep -n -A2 external_dirs /opt/data/config.yaml
+    echo "== processos"; for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < $p/cmdline 2>/dev/null); [ -n "$c" ] && echo "$(basename $p) uid=$(awk '/^Uid/{print $2}' $p/status) $c"; done | grep -v "for p in" | head -30
+    echo "== hermes"; hx --version 2>&1 | head -5 ;;
+  fase1)
+    hx doctor 2>&1 | tail -80
+    echo "== auth"; hx auth list 2>&1 | tail -20 ;;
+  fase2)
+    echo "== cron status"; hx cron status 2>&1 | tail -30
+    echo "== processos gateway"; for p in /proc/[0-9]*; do c=$(tr '\0' ' ' < $p/cmdline 2>/dev/null); case "$c" in *gateway*) echo "$(basename $p) $c";; esac; done ;;
+  config)
+    hx config show 2>&1 | tail -120 ;;
+  skills)
+    hx skills list 2>&1 | tail -60 ;;
+  cron)
+    hx cron list 2>&1 | tail -60; hx cron status 2>&1 | tail -20 ;;
+  saida)
+    find /opt/data/criativos/saida -type f -printf "%TY-%Tm-%Td %TH:%TM  %8s  %p\n" 2>/dev/null | sort | tail -40 ;;
+  log)
+    ls -t /opt/data/logs 2>/dev/null | head; f=$(ls -t /opt/data/logs/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -80 "$f" ;;
+  *) echo "uso: criativos-diag fase0|fase1|fase2|config|skills|cron|saida|log" ;;
+esac

@@ -1,0 +1,31 @@
+#!/bin/sh
+# Processo principal do container.
+# Depois que o login do ChatGPT (Codex) existir, registra o gateway no slot supervisionado
+# do s6 ("hermes gateway start", como recomenda o hermes doctor) e fica vivo.
+# O s6 reinicia o gateway se cair; o estado "running" fica gravado e volta sozinho no proximo boot.
+# Para forcar sem a checagem de login: touch /opt/data/.criativos-gateway
+export HOME=/opt/data
+if [ "$(id -u)" = 0 ]; then exec /command/s6-setuidgid hermes "$0" "$@"; fi
+cd /opt/data
+
+logado() {
+  [ -f /opt/data/.criativos-gateway ] && return 0
+  grep -qi codex /opt/data/auth.json 2>/dev/null && return 0
+  return 1
+}
+
+avisou=0
+while ! logado; do
+  [ $avisou -eq 0 ] && echo "[criativos] aguardando login do ChatGPT: rode 'hx auth add openai-codex' no terminal do container"
+  avisou=1
+  sleep 30
+done
+
+sleep 10  # da tempo do s6 religar o gateway sozinho, se o estado "running" estava gravado
+if /usr/local/bin/hx gateway status 2>/dev/null | grep -q "Gateway is running"; then
+  echo "[criativos] gateway ja esta rodando"
+else
+  echo "[criativos] login encontrado, iniciando gateway (slot supervisionado)"
+  /usr/local/bin/hx gateway start || echo "[criativos] ERRO ao iniciar gateway; veja 'hx gateway status'"
+fi
+exec sleep infinity

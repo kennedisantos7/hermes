@@ -146,9 +146,8 @@ function pilulas(d) {
 /* ---------- render ---------- */
 function render(d) {
   dados = d;
-  $("#hora").textContent = "atualizado " + new Date(d.agora).toLocaleTimeString("pt-BR") + (d.tz ? " · " + d.tz : "");
-  $("#pilulas").innerHTML = pilulas(d);
-  $("#stcel").innerHTML = [...$("#pilulas").children].map(p => `<i class="${p.classList[1] || ""}" title="${esc(p.textContent)}"></i>`).join("");
+  const pilTmp = document.createElement("div"); pilTmp.innerHTML = pilulas(d);   // status só nos pontinhos do topo (celular)
+  $("#stcel").innerHTML = [...pilTmp.children].map(p => `<i class="${p.classList[1] || ""}" title="${esc(p.textContent)}"></i>`).join("");
   if (window.empSincronizar) empSincronizar(d);         // aba Empresas: define a empresa de Produção e Agenda (filtroCliente/agCliente)
   if (window.hcAtualizarDados) hcAtualizarDados(d);     // Quadro geral (Hermes Canvas, dentro da aba Empresas)
   $("#pecas").innerHTML = pecas(d);
@@ -198,5 +197,5 @@ document.addEventListener("keydown", e => {
 async function carregar() {
   try { const primeira = !dados; const r = await fetch("/api/estado", { cache: "no-store" }); render(await r.json());
         if (primeira && P.logado && !P.modo) pedRender(); }      // painel da empresa depende destes dados
-  catch (e) { $("#hora").textContent = "sem conexão — tentando de novo"; }
+  catch (e) { /* sem conexão — tenta de novo no próximo ciclo */ }
 }

@@ -13,10 +13,12 @@
   #visao .emp-pn.on { display: block; }
   #visao .emp-pn .hc { height: calc(100vh - 110px); }
   #visao .emp-pn .form { margin: 0 auto; border: 1px solid var(--pb); border-radius: 16px; background: var(--pc); }
-  nav#abas button.aba-config { margin-top: 10px; }
+  nav#abas { flex: 1; }
+  nav#abas button.aba-config { margin-top: auto; }
   @media (max-width: 900px) {
     .emp-sel { width: 100%; } .emp-sel select { flex: 1; max-width: none; min-width: 0; }
     .emp-nova { margin-left: 0; }
     #visao .emp-pn .hc { height: calc(100dvh - 260px); }
+    nav#abas { flex: none; }
     nav#abas button.aba-config { margin-top: 0; }
   }

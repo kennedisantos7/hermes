@@ -16,11 +16,19 @@ function horaDoJob(d, slug) {
   const c = cronPartes(j.agenda); if (!c) return null;
   return `${String(c.hora[0]).padStart(2, "0")}:${String(c.min[0]).padStart(2, "0")}`;
 }
-/* ---------- fluxo cronológico da agenda ---------- */
-let agFiltro = "todas", agCliente = "todos";
+/* ---------- agenda de conteúdo: Lista · Semana · Mês ---------- */
+const agLS = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch (e) { return padrao; } };
+let agFiltro = "todas", agCliente = "todos", agTipo = "todos", agData = "criacao";
+let agModo = agLS("ag-modo", "semana"); if (!["lista", "semana", "mes"].includes(agModo)) agModo = "semana";
+let agRef = null, agSel = null, agMenu = false, agArea = "agenda";   // agRef: dia âncora (ISO) da navegação; null = hoje
 const agAbertos = new Set();                      // itens expandidos continuam abertos na atualização automática
 const ESTADOS = { concluida: "Concluída", programada: "Programada", execucao: "Em execução", atrasada: "Atrasada", falha: "Falha" };
 const FILTROS = [["todas", "Todas"], ["programadas", "Programadas"], ["concluidas", "Concluídas"], ["atrasadas", "Atrasadas"]];
+const TIPOS = [["todos", "Todos"], ["prod", "Criação programada"], ["rotina", "Peça feita por rotina"], ["pedido", "Peça feita por pedido"]];
+const DATAS = [["criacao", "Dia da criação"], ["post", "Dia do post"]];
+const MODOS = [["lista", "Lista"], ["semana", "Semana"], ["mes", "Mês"]];
+const passaTipo = (a, t) => t === "todos" || (t === "prod" ? a.tipo === "prod" : a.tipo === "uso" && (t === "rotina") === !!a.r.auto);
+const agFiltrosAtivos = () => (agFiltro !== "todas") + (agTipo !== "todos") + (agData !== "criacao");
 const isoDia = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
 const ddmm = iso => { const [, m, dd] = String(iso || "").split("-"); return dd ? `${dd}/${m}` : "—"; };
 const dataCurta = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) : "—";
@@ -28,38 +36,76 @@ const jobFalhou = j => !!j && (j.falhas_seguidas > 0 || (j.ultimo_status && j.ul
 const dl = campos => `<dl>${campos.map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 const passaEstado = (a, f) => f === "todas" || (f === "programadas" ? a.estado === "programada" || a.estado === "execucao"
                               : f === "concluidas" ? a.estado === "concluida" : a.estado === "atrasada");
-function atividades(d) {                          // produções pendentes (próximos 7 dias) + peças concluídas (últimos 2 dias)
+function atividades(d) {                          // produções pendentes + peças concluídas (cada visão recorta o seu período)
   const hoje = new Date(d.agora); hoje.setHours(0, 0, 0, 0);
   const hojeIso = isoDia(hoje);
-  const ini = new Date(hoje); ini.setDate(hoje.getDate() - 2);
-  const fim = new Date(hoje); fim.setDate(hoje.getDate() + 6);
-  const fimIso = isoDia(fim);
   const nomes = Object.fromEntries(d.clientes.map(c => [c.slug, c.nome]));
   const out = [];
   (d.producoes || []).forEach(p => {
-    if (p.dia_criacao > fimIso) return;
     const j = d.jobs.find(x => x.cliente === p.cliente && x.ativo), ehHoje = p.dia_criacao === hojeIso;
     const estado = j && j.rodando && ehHoje ? "execucao" : ehHoje && jobFalhou(j) ? "falha" : p.atrasada ? "atrasada" : "programada";
-    out.push({ tipo: "prod", dia: p.dia_criacao, hora: horaDoJob(d, p.cliente), cliente: p.cliente, nome: p.cliente_nome,
+    const hc = horaDoJob(d, p.cliente), porPost = agData === "post";   // filtro Data: posiciona pelo dia da criação ou do post
+    out.push({ tipo: "prod", dia: porPost ? p.data_post : p.dia_criacao, hora: porPost ? null : hc, hc, cliente: p.cliente, nome: p.cliente_nome,
                titulo: p.tema, post: p.data_post, estado, job: j, p, k: `p|${p.cliente}|${p.data_post}|${p.tema}` });
   });
   (d.uso || []).forEach(r => {
-    const dt = new Date(r.ts); if (isNaN(dt) || dt < ini) return;
+    const dt = new Date(r.ts); if (isNaN(dt)) return;
     out.push({ tipo: "uso", dia: isoDia(dt), hora: dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), cliente: r.cliente,
                nome: nomes[r.cliente] || r.cliente, titulo: r.peca, estado: "concluida", r, k: `u|${r.ts}|${r.cliente}|${r.peca}` });
   });
   return { out, hoje };
 }
-function filtrosAgenda(d) {
-  const base = atividades(d).out.filter(a => agCliente === "todos" || a.cliente === agCliente);
-  // a empresa é escolhida no topo da aba Empresas (empresas.js define agCliente)
-  return FILTROS.map(([f, rot]) => `<button data-f="${f}" class="${f === agFiltro ? "ativo" : ""}">${rot}<span>${base.filter(a => passaEstado(a, f)).length}</span></button>`).join("");
+const somaDias = (dt, n) => { const x = new Date(dt); x.setDate(x.getDate() + n); return x; };
+const iniSemana = dt => somaDias(dt, -((dt.getDay() + 6) % 7));          // semana de segunda a domingo
+const agOrdem = (a, b) => (a.hora || "99").localeCompare(b.hora || "99") || String(a.post || "").localeCompare(String(b.post || ""));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function agPeriodo(hoje) {
+  const ref = agRef ? new Date(agRef + "T00:00:00") : new Date(hoje);
+  if (agModo === "semana") { const ini = iniSemana(ref); return { ini, fim: somaDias(ini, 6), ref }; }
+  if (agModo === "mes") {
+    const ini = iniSemana(new Date(ref.getFullYear(), ref.getMonth(), 1));
+    const fim = somaDias(iniSemana(new Date(ref.getFullYear(), ref.getMonth() + 1, 0)), 6);
+    return { ini, fim, ref, mes: ref.getMonth() };
+  }
+  return { ini: somaDias(hoje, -2), fim: null, ref };                   // lista: concluídas recentes + tudo que vem pela frente
+}
+function agTitulo(per) {
+  if (agModo === "lista") return "Próximas publicações";
+  if (agModo === "mes") return cap(per.ref.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
+  const m = dt => dt.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+  const { ini, fim } = per;
+  return `${ini.getDate()}${ini.getMonth() !== fim.getMonth() ? " " + m(ini) : ""} – ${fim.getDate()} ${m(fim)} ${fim.getFullYear()}`;
+}
+function rotuloDia(iso, hoje) {
+  const dia = new Date(iso + "T12:00:00"), dif = Math.round((new Date(iso + "T00:00:00") - hoje) / 864e5);
+  const dm = dia.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).replace(".", "");
+  return (dif === 0 ? "Hoje · " : dif === 1 ? "Amanhã · " : dif === -1 ? "Ontem · " : "") + dm;
+}
+function agBarra(per, cont, nJobs) {
+  const nf = agFiltrosAtivos();
+  const nav = agModo === "lista" ? "" : `<div class="ag-setas"><button type="button" class="ag-ic" data-ag-nav="-1" aria-label="Período anterior">‹</button>
+    <button type="button" class="ag-bt" data-ag-nav="0">Hoje</button><button type="button" class="ag-ic" data-ag-nav="1" aria-label="Próximo período">›</button></div>`;
+  return `<div class="ag-nav">${nav}<h3 class="ag-per">${esc(agTitulo(per))}</h3></div>
+    <div class="ag-acoes">
+      <div class="ag-filtro-w"><button type="button" class="ag-bt${nf ? " on" : ""}" data-ag-menu aria-expanded="${agMenu}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros${nf ? `<span>${nf}</span>` : ""}</button>
+        ${agMenu ? agMenuHtml(cont, nf) : ""}</div>
+      <div class="ag-seg" role="tablist">${MODOS.map(([m, r]) => `<button type="button" data-ag-modo="${m}" class="${m === agModo ? "on" : ""}">${r}</button>`).join("")}</div>
+      <button type="button" class="ag-bt" data-ag-area="rotinas" title="Rotinas automáticas desta empresa">Rotinas<span>${nJobs}</span></button>
+    </div>`;
+}
+function agMenuHtml(cont, nf) {
+  const grupo = (tit, chave, ops, atual, num) => `<div class="ag-mg"><small>${tit}</small>${ops.map(([v, r]) =>
+    `<button type="button" data-ag-f="${chave}" data-v="${v}" class="${v === atual ? "on" : ""}"><i></i>${r}${num ? `<span>${num[v]}</span>` : ""}</button>`).join("")}</div>`;
+  return `<div class="ag-menu">${grupo("Status", "status", FILTROS, agFiltro, cont)}${grupo("Tipo", "tipo", TIPOS, agTipo)}${grupo("Data", "data", DATAS, agData)}
+    <p class="ag-mnota">A criação acontece 2 dias antes de cada post.</p>
+    ${nf ? `<button type="button" class="ag-limpar" data-ag-limpar>Limpar filtros</button>` : ""}</div>`;
 }
 function detalheProd(a, d) {
   const j = a.job, agora = new Date(d.agora).getTime();
   const pausada = j ? null : d.jobs.find(x => x.cliente === a.cliente);
   const campos = [["Cliente", a.nome], ["Peça", [a.p.serie, a.titulo].filter(Boolean).join(" — ") || "—"],
-    ["Criação", dataCurta(a.dia) + (a.hora ? " às " + a.hora : "")], ["Postagem", dataCurta(a.post)],
+    ["Criação", dataCurta(a.p.dia_criacao) + (a.hc ? " às " + a.hc : "")], ["Postagem", dataCurta(a.post)],
     ["Situação", ESTADOS[a.estado] + (a.p.atrasada ? " · passou do dia de criação" : "")],
     ["Rotina", j ? cronHumano(j.agenda) : pausada ? "pausada" : "nenhuma rotina ativa"]];
   if (j) campos.push(["Próxima execução", j.proxima ? `${dataHumana(j.proxima)} (${relativo(new Date(j.proxima).getTime() - agora)})` : "—"],
@@ -77,48 +123,127 @@ function detalheUso(a) {
     ["Imagens", r.imagens ?? "—"], ["Origem", r.auto ? "rotina automática" : "pedido"],
     ["Cota após a peça", `sessão ${r.sessao_pct ?? "—"}% · semana ${r.semanal_pct ?? "—"}%`]]);
 }
-function itemFluxo(a, d) {
-  const extra = a.tipo === "prod" ? `post ${ddmm(a.post)}` : a.r.auto ? "rotina" : "pedido";
-  return `<details class="fl-it ${a.estado}" data-k="${esc(a.k)}"${agAbertos.has(a.k) ? " open" : ""}>
-    <summary><time${a.hora ? "" : ` title="sem rotina ativa"`}>${esc(a.hora || "—")}</time><span class="cl">${esc(a.nome)}</span>
-      <span class="tit">${esc(a.titulo || "(sem tema)")}</span><span class="post">${esc(extra)}</span><span class="fl-st">${ESTADOS[a.estado]}</span></summary>
-    <div class="fl-det">${a.tipo === "uso" ? detalheUso(a) : detalheProd(a, d)}</div></details>`;
+/* itens compactos: horário, título e status; o resto aparece no painel de detalhes ao clicar */
+const agHora = a => esc(a.hora || (a.tipo === "prod" && agData === "post" ? "post" : "—"));
+const agDica = a => esc(`${a.titulo || "(sem tema)"} · ${ESTADOS[a.estado]}${a.tipo === "prod" ? " · post " + ddmm(a.post) : ""}`);
+function agEv(a) {
+  return `<button type="button" class="ag-ev ${a.estado}${agSel === a.k ? " sel" : ""}" data-ag-ev="${esc(a.k)}" title="${agDica(a)}">
+    <span class="ev-l"><time>${agHora(a)}</time><span class="ev-st"><i></i>${ESTADOS[a.estado]}</span></span>
+    <span class="ev-tit">${esc(a.titulo || "(sem tema)")}</span></button>`;
 }
-function fluxo(d) {
-  const { out, hoje } = atividades(d);
-  const vis = out.filter(a => (agCliente === "todos" || a.cliente === agCliente) && passaEstado(a, agFiltro));
-  let html = "";
-  for (let i = -2; i < 7; i++) {
-    const dia = new Date(hoje); dia.setDate(hoje.getDate() + i);
-    const iso = isoDia(dia);
-    const its = vis.filter(a => a.dia === iso).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99") || String(a.post || "").localeCompare(String(b.post || "")));
-    if (i < 0 && !its.length) continue;          // dias passados só aparecem se tiverem peças concluídas
-    if (i === 2) html += `<div class="fl-sep">Próximos dias</div>`;
+function agEvMini(a) {
+  return `<button type="button" class="ag-ev mini ${a.estado}${agSel === a.k ? " sel" : ""}" data-ag-ev="${esc(a.k)}" title="${agDica(a)}">
+    <i></i><time>${agHora(a)}</time><span class="ev-tit">${esc(a.titulo || "(sem tema)")}</span></button>`;
+}
+function agLinha(a) {
+  const extra = a.tipo === "prod" ? (agData === "post" ? `criação ${ddmm(a.p.dia_criacao)}` : `post ${ddmm(a.post)}`) : a.r.auto ? "rotina" : "pedido";
+  return `<button type="button" class="ag-ln ${a.estado}${agSel === a.k ? " sel" : ""}" data-ag-ev="${esc(a.k)}">
+    <time>${agHora(a)}</time><span class="ev-tit">${esc(a.titulo || "(sem tema)")}</span><span class="ln-x">${esc(extra)}</span>
+    <span class="ev-st"><i></i>${ESTADOS[a.estado]}</span></button>`;
+}
+function agSemana(vis, per, hoje) {
+  const hojeIso = isoDia(hoje);
+  let h = "";
+  for (let i = 0; i < 7; i++) {
+    const dia = somaDias(per.ini, i), iso = isoDia(dia);
+    const its = vis.filter(a => a.dia === iso).sort(agOrdem);
     const sem = dia.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
-    const dm = dia.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-    const rot = i === -1 ? "Ontem" : i === 0 ? "Hoje" : i === 1 ? "Amanhã" : dia.toLocaleDateString("pt-BR", { weekday: "long" });
-    const info = `${Math.abs(i) <= 1 ? sem + " · " : ""}${dm} · ${its.length ? `${its.length} atividade${its.length > 1 ? "s" : ""}` : "sem atividades"}`;
-    html += `<div class="fl-dia ${i === 0 ? "hoje" : i < 0 ? "passado" : ""} ${its.length ? "" : "sem"}">
-      <div class="fl-marco"><b>${esc(rot)}</b><small>${esc(info)}</small></div>
-      ${its.length ? `<div class="fl-itens">${its.map(a => itemFluxo(a, d)).join("")}</div>` : ""}</div>`;
+    h += `<div class="ag-col${iso === hojeIso ? " hoje" : iso < hojeIso ? " passado" : ""}${its.length ? "" : " livre"}">
+      <div class="ag-col-cab"><span>${esc(sem)}</span><b>${dia.getDate()}</b>${its.length ? `<small>${its.length}</small>` : ""}</div>
+      <div class="ag-col-its">${its.map(agEv).join("") || `<span class="ag-livre">Sem publicações</span>`}</div></div>`;
   }
-  return html;
+  return `<div class="ag-semana">${h}</div>`;
+}
+function agMes(vis, per, hoje) {
+  const hojeIso = isoDia(hoje);
+  let h = "";
+  for (let dia = new Date(per.ini); dia <= per.fim; dia = somaDias(dia, 1)) {
+    const iso = isoDia(dia), its = vis.filter(a => a.dia === iso).sort(agOrdem);
+    h += `<div class="ag-cel${dia.getMonth() !== per.mes ? " fora" : ""}${iso === hojeIso ? " hoje" : ""}${its.length ? "" : " livre"}">
+      <button type="button" class="ag-cel-n" data-ag-dia="${iso}" title="Ver a semana">${dia.getDate()}</button>
+      ${its.slice(0, 3).map(agEvMini).join("")}
+      ${its.length > 3 ? `<button type="button" class="ag-mais" data-ag-dia="${iso}">+${its.length - 3} mais</button>` : ""}</div>`;
+  }
+  const nomes = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+  return `<div class="ag-mes"><div class="ag-mes-cab">${nomes.map(n => `<span>${n}</span>`).join("")}</div><div class="ag-mes-grade">${h}</div></div>`;
+}
+function agLista(vis, hoje) {
+  const its = vis.slice().sort((a, b) => a.dia.localeCompare(b.dia) || agOrdem(a, b));
+  if (!its.length) return "";
+  const hojeIso = isoDia(hoje), dias = [...new Set(its.map(a => a.dia))];
+  return `<div class="ag-lista">${dias.map(iso => { const g = its.filter(a => a.dia === iso);
+    return `<div class="ag-grupo${iso === hojeIso ? " hoje" : ""}"><div class="ag-grupo-cab"><b>${esc(rotuloDia(iso, hoje))}</b><small>${g.length}</small></div>
+      ${g.map(agLinha).join("")}</div>`; }).join("")}</div>`;
+}
+function agDetalhe(todos, d) {
+  const a = agSel && todos.find(x => x.k === agSel);
+  if (!a) { agSel = null; return ""; }
+  const origem = a.tipo === "prod" ? "Criação programada" : a.r.auto ? "Peça feita por rotina" : "Peça feita por pedido";
+  return `<div class="ag-det-cab"><span class="ev-st ${a.estado}"><i></i>${ESTADOS[a.estado]}</span>
+      <button type="button" class="ag-ic" data-ag-fechar aria-label="Fechar detalhes">×</button></div>
+    <h3>${esc(a.titulo || "(sem tema)")}</h3><p class="ag-det-sub">${esc(a.nome)} · ${origem}</p>
+    <div class="fl-det">${a.tipo === "uso" ? detalheUso(a) : detalheProd(a, d)}</div>`;
 }
 function renderAgenda() {
   if (!dados) return;
-  $("#agfiltro").innerHTML = filtrosAgenda(dados);
-  $("#semana").innerHTML = fluxo(dados);
+  const d = dados, { out, hoje } = atividades(d);
+  // a empresa é escolhida no topo da aba Empresas (empresas.js define agCliente)
+  const daEmp = out.filter(a => agCliente === "todos" || a.cliente === agCliente);
+  const per = agPeriodo(hoje), iniIso = isoDia(per.ini), fimIso = per.fim ? isoDia(per.fim) : "9999-12-31";
+  const noPer = daEmp.filter(a => passaTipo(a, agTipo) && a.dia && a.dia >= iniIso && a.dia <= fimIso);
+  const cont = Object.fromEntries(FILTROS.map(([f]) => [f, noPer.filter(a => passaEstado(a, f)).length]));
+  const vis = noPer.filter(a => passaEstado(a, agFiltro));
+  const nJobs = d.jobs.filter(j => j.cliente && j.cliente === agCliente).length;
+  const rot = agArea === "rotinas";
+  $("#agenda").classList.toggle("rot", rot);
+  $("#agbarra").innerHTML = rot
+    ? `<div class="ag-nav"><button type="button" class="ag-bt" data-ag-area="agenda">‹ Agenda</button><h3 class="ag-per">Rotinas automáticas</h3></div>`
+    : agBarra(per, cont, nJobs);
+  const vazio = vis.length ? "" : `<div class="ag-vazio">Nenhuma publicação ${agFiltrosAtivos() ? "com esses filtros " : ""}${agModo === "lista" ? "programada" : "neste período"}.</div>`;
+  $("#semana").innerHTML = (agModo === "semana" ? agSemana(vis, per, hoje) : agModo === "mes" ? agMes(vis, per, hoje) : agLista(vis, hoje)) + vazio;
+  const det = rot ? "" : agDetalhe(daEmp, d);
+  $("#agDet").innerHTML = det;
+  $("#agDet").classList.toggle("aberto", !!det);
 }
-$("#agfiltro").addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (b) { agFiltro = b.dataset.f; renderAgenda(); } });
-$("#agfiltro").addEventListener("change", e => { if (e.target.id === "ag-cli") { agCliente = e.target.value; renderAgenda(); } });
 $("#agenda").addEventListener("toggle", e => {
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
   e.target.open ? agAbertos.add(k) : agAbertos.delete(k);
 }, true);
 $("#agenda").addEventListener("click", e => {
-  const b = e.target.closest("[data-ver-rotina]"); if (!b) return;
-  const alvo = [...document.querySelectorAll("#jobs details.job")].find(x => x.dataset.k === b.dataset.verRotina);
-  if (alvo) { alvo.open = true; alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  const b = e.target.closest("[data-ver-rotina],[data-ag-nav],[data-ag-modo],[data-ag-menu],[data-ag-f],[data-ag-limpar],[data-ag-ev],[data-ag-fechar],[data-ag-area],[data-ag-dia]");
+  if (!b) return;
+  const ds = b.dataset;
+  if (ds.verRotina !== undefined) {                // abre a área de Rotinas já na rotina da empresa
+    agArea = "rotinas"; agSel = null; agMenu = false; renderAgenda();
+    const alvo = [...document.querySelectorAll("#jobs details.job")].find(x => x.dataset.k === ds.verRotina);
+    if (alvo) { alvo.open = true; alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    return;
+  }
+  if ("agNav" in ds) {
+    const n = Number(ds.agNav);
+    if (!n) agRef = null;
+    else {
+      const ref = agRef ? new Date(agRef + "T00:00:00") : (() => { const h = new Date(dados.agora); h.setHours(0, 0, 0, 0); return h; })();
+      if (agModo === "mes") ref.setMonth(ref.getMonth() + n, 1); else ref.setDate(ref.getDate() + 7 * n);
+      agRef = isoDia(ref);
+    }
+  } else if ("agModo" in ds) { agModo = ds.agModo; agMenu = false; try { localStorage.setItem("ag-modo", agModo); } catch (err) {} }
+  else if ("agMenu" in ds) agMenu = !agMenu;
+  else if ("agF" in ds) { if (ds.agF === "status") agFiltro = ds.v; else if (ds.agF === "tipo") agTipo = ds.v; else agData = ds.v; }
+  else if ("agLimpar" in ds) { agFiltro = "todas"; agTipo = "todos"; agData = "criacao"; }
+  else if ("agEv" in ds) agSel = agSel === ds.agEv ? null : ds.agEv;
+  else if ("agFechar" in ds) agSel = null;
+  else if ("agArea" in ds) { agArea = ds.agArea; agMenu = false; agSel = null; window.scrollTo({ top: 0 }); }
+  else if ("agDia" in ds) { agRef = ds.agDia; agModo = "semana"; try { localStorage.setItem("ag-modo", agModo); } catch (err) {} }
+  renderAgenda();
+});
+document.addEventListener("click", e => {          // fecha o menu de filtros ao clicar fora dele
+  if (agMenu && !e.target.closest(".ag-filtro-w")) { agMenu = false; renderAgenda(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || (!agMenu && !agSel)) return;
+  if (agMenu) agMenu = false; else agSel = null;
+  renderAgenda();
 });
 function cotaCard(d) {
   const c = d.cota || {}, lim = d.limites || {};

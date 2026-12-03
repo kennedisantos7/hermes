@@ -18,16 +18,6 @@
     h2 { font-size: 21px; }
     .grade { grid-template-columns: 1fr; }
     .ag-cotas { grid-template-columns: 1fr; }
-    .ag-filtros select { margin-left: 0; }
-    .fluxo { padding-left: 24px; }
-    .fl-marco::before { left: -24px; }
-    details.fl-it > summary::before { left: -20px; }
-    details.fl-it > summary { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 3px 10px; align-items: start; }
-    .fl-it time { grid-column: 1; grid-row: 1; padding-top: 1px; }
-    .fl-it .cl { grid-column: 2; grid-row: 1; }
-    .fl-st { grid-column: 3; grid-row: 1; }
-    .fl-it .tit { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
-    .fl-it .post { grid-column: 2 / -1; grid-row: 3; }
     .fl-det { padding: 4px 10px 12px 10px; }
     .fl-det dl { grid-template-columns: 1fr 1fr; }
     details.job > summary.topo-j { flex-wrap: wrap; }

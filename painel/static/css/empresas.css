@@ -1,0 +1,22 @@
+  /* ---------- aba Empresas: seletor de empresa + Produção / Agenda / Quadro geral / Nova empresa ---------- */
+  .emp-topo { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--pb); }
+  .emp-tit h2 { font-size: 22px; letter-spacing: -.4px; line-height: 1.2; }
+  .emp-tit p { color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .emp-sel { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; font-weight: 500; }
+  .emp-sel select { height: 40px; min-width: 200px; max-width: 280px; padding: 0 12px; border-radius: 12px; background: var(--pc2); border: 1px solid var(--pb2);
+                    color: var(--txt); font: 600 14px Inter, sans-serif; outline: 0; cursor: pointer; }
+  .emp-sel select:focus { border-color: rgba(34,229,132,.5); }
+  .emp-nova { margin-left: auto; }
+  #visao[data-pn="quadro"] .emp-sel, #visao[data-pn="nova"] .emp-sel { display: none; }
+  #visao[data-pn="quadro"] .emp-topo { padding-bottom: 10px; margin-bottom: 10px; }
+  #visao .emp-pn { display: none; }
+  #visao .emp-pn.on { display: block; }
+  #visao .emp-pn .hc { height: calc(100vh - 110px); }
+  #visao .emp-pn .form { margin: 0 auto; border: 1px solid var(--pb); border-radius: 16px; background: var(--pc); }
+  nav#abas button.aba-config { margin-top: 10px; }
+  @media (max-width: 900px) {
+    .emp-sel { width: 100%; } .emp-sel select { flex: 1; max-width: none; min-width: 0; }
+    .emp-nova { margin-left: 0; }
+    #visao .emp-pn .hc { height: calc(100dvh - 260px); }
+    nav#abas button.aba-config { margin-top: 0; }
+  }

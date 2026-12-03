@@ -951,10 +951,10 @@ function hcVista(v) {
   const raiz = $("#hc"); if (!raiz) return;
   raiz.innerHTML = `<header class="hc-topo">
       <div class="hc-marca"><span>H</span><b>Hermes</b></div>
-      <div class="hc-tit"><h2>Clientes</h2><p>Organize cronogramas, ideias e produção em um só canvas</p></div>
+      <div class="hc-tit"><h2>Quadro geral</h2><p>Organize cronogramas, ideias e produção em um só canvas</p></div>
       <div class="hc-acoes">
         <button class="hc-bt prim" id="hcNovoQ" title="Novo quadro">${hci("mais", 2.2)}<span>Novo quadro</span></button>
-        <button class="hc-bt" id="hcAddCli" title="Adicionar cliente">${hci("pessoaMais")}<span>Adicionar cliente</span></button>
+        <button class="hc-bt" id="hcAddCli" title="Nova empresa">${hci("pessoaMais")}<span>Nova empresa</span></button>
         <div class="hc-seg" id="hcVistas">${[["canvas", "Canvas"], ["kanban", "Kanban"], ["timeline", "Timeline"]].map(([k, r]) => `<button data-vista="${k}">${r}</button>`).join("")}</div>
         <label class="hc-busca">${hci("busca")}<input id="hcBusca" type="search" placeholder="Buscar no quadro…" autocomplete="off" aria-label="Buscar no quadro"></label>
         <div class="hc-dir"><button class="hc-ic" id="hcSino" title="Notificações">${hci("sino")}</button><button class="hc-av" id="hcEu" title="Perfil">?</button><div class="hc-pop" id="hcPop"></div></div>
@@ -1043,7 +1043,7 @@ function hcVista(v) {
 
   // topo
   $("#hcNovoQ").onclick = () => { if (HC.vista !== "canvas") hcVista("canvas"); hcModalQuadro(null); };
-  $("#hcAddCli").onclick = () => hcAbrirPedidos(undefined, true);
+  $("#hcAddCli").onclick = () => empNova();             // cadastro de empresa fica na aba Empresas (empresas.js)
   $("#hcVistas").addEventListener("click", e => { const b = e.target.closest("[data-vista]"); if (b) hcVista(b.dataset.vista); });
   $("#hcBusca").addEventListener("input", e => { HC.busca = e.target.value; HC.buscaI = 0; HC.vista === "canvas" ? hcBuscaMarcar() : hcRender(); });
   $("#hcBusca").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); hcBuscaProx(); } });
@@ -1086,7 +1086,7 @@ function hcVista(v) {
 
   // teclado
   document.addEventListener("keydown", e => {
-    if (!$("#visao")?.classList.contains("ativo")) return;
+    if (!$("#visao")?.classList.contains("ativo") || $("#visao").dataset.pn !== "quadro") return;
     if ($("#hcModal").classList.contains("on")) { if (e.key === "Escape") hcFecharModal(); return; }
     if (e.target.closest?.("input, textarea, select, [contenteditable=true]") || $("#lupa")?.classList.contains("aberta")) return;
     const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
@@ -1119,7 +1119,7 @@ function hcVista(v) {
     if (!e.target.closest?.(".hc-dir")) $("#hcPop")?.classList.remove("on");
   }, true);
   document.querySelectorAll("#abas button").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.aba === "visao") requestAnimationFrame(() => { hcRender(); hcAoMostrar(); });
+    if (b.dataset.aba === "visao" && $("#visao").dataset.pn === "quadro") requestAnimationFrame(() => { hcRender(); hcAoMostrar(); });
   }));
   window.addEventListener("beforeunload", e => { if (HC.sujo && P.logado) { e.preventDefault(); e.returnValue = ""; } });
   new ResizeObserver(() => { hcDesenharFios(); hcAgendarMini(); }).observe(palco);

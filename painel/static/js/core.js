@@ -149,10 +149,8 @@ function render(d) {
   $("#hora").textContent = "atualizado " + new Date(d.agora).toLocaleTimeString("pt-BR") + (d.tz ? " · " + d.tz : "");
   $("#pilulas").innerHTML = pilulas(d);
   $("#stcel").innerHTML = [...$("#pilulas").children].map(p => `<i class="${p.classList[1] || ""}" title="${esc(p.textContent)}"></i>`).join("");
-  if (window.hcAtualizarDados) hcAtualizarDados(d);     // aba Clientes = Hermes Canvas (script no fim do arquivo)
-  $("#filtro").innerHTML = ["todos", ...d.clientes.map(c => c.slug)].map(s =>
-    `<button data-c="${esc(s)}" class="${s === filtroCliente ? "ativo" : ""}">${s === "todos" ? "Todos" : esc(s)}</button>`).join("");
-  $("#filtro").querySelectorAll("button").forEach(b => b.onclick = () => { filtroCliente = b.dataset.c; render(dados); });
+  if (window.empSincronizar) empSincronizar(d);         // aba Empresas: define a empresa de Produção e Agenda (filtroCliente/agCliente)
+  if (window.hcAtualizarDados) hcAtualizarDados(d);     // Quadro geral (Hermes Canvas, dentro da aba Empresas)
   $("#pecas").innerHTML = pecas(d);
   $("#faixa").innerHTML = faixa(d);
   renderAgenda();
@@ -160,8 +158,12 @@ function render(d) {
   $("#disjuntor").innerHTML = disjuntorBanner(d);
   $("#seguranca").innerHTML = segurancaCard(d);
   $("#uso").innerHTML = usoTabela(d);
-  $("#jobs").innerHTML = d.jobs.length ? d.jobs.map(j => cardJob(j, d)).join("")
-    : `<div class="vazio">Nenhuma rotina automática. Peça ao Hermes (pelo Claude) para programar um cliente.</div>`;
+  const slugs = new Set(d.clientes.map(c => c.slug));
+  const jobsEmp = d.jobs.filter(j => j.cliente && j.cliente === agCliente), jobsGerais = d.jobs.filter(j => !j.cliente || !slugs.has(j.cliente));
+  $("#jobs").innerHTML = jobsEmp.length ? jobsEmp.map(j => cardJob(j, d)).join("")
+    : `<div class="vazio">Nenhuma rotina automática para esta empresa. Peça ao Hermes para programar a empresa.</div>`;
+  $("#jobsGerais").innerHTML = jobsGerais.length ? jobsGerais.map(j => cardJob(j, d)).join("")
+    : `<div class="vazio">Nenhuma rotina geral.</div>`;
   $("#cronlist").textContent = d.cli.cron_list || "(consultando…)";
   $("#cronstatus").textContent = d.cli.cron_status || "(consultando…)";
   $("#gateway").textContent = d.cli.gateway || "";

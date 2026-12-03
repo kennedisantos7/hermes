@@ -2,11 +2,12 @@
   #visao { --n: #22e584; --pc: #0b1015; --pc2: #10161d; --pc3: #161e28; --pb: rgba(148,163,184,.13); --pb2: rgba(148,163,184,.22);
            --ngrad: linear-gradient(135deg, #2bea8c 0%, #14cf85 55%, #10b981 100%); }
   @media (min-width: 901px) {
-    body:has(#visao.ativo) { --lateral: 74px; }
-    body:has(#visao.ativo) .lateral { padding: 16px 10px; }
-    body:has(#visao.ativo) .lateral .marca, body:has(#visao.ativo) .lateral .rodape, body:has(#visao.ativo) nav#abas button span { display: none; }
-    body:has(#visao.ativo) nav#abas button { justify-content: center; padding: 12px 0; }
-    body:has(#visao.ativo) main { max-width: none; padding: 12px 18px 14px; }
+    /* barra lateral recolhida só no Quadro geral (canvas) da aba Empresas */
+    body:has(#visao.ativo[data-pn="quadro"]) { --lateral: 74px; }
+    body:has(#visao.ativo[data-pn="quadro"]) .lateral { padding: 16px 10px; }
+    body:has(#visao.ativo[data-pn="quadro"]) .lateral .marca, body:has(#visao.ativo[data-pn="quadro"]) .lateral .rodape, body:has(#visao.ativo[data-pn="quadro"]) nav#abas button span { display: none; }
+    body:has(#visao.ativo[data-pn="quadro"]) nav#abas button { justify-content: center; padding: 12px 0; }
+    body:has(#visao.ativo[data-pn="quadro"]) main { max-width: none; padding: 12px 18px 14px; }
   }
   .hc { display: flex; flex-direction: column; height: calc(100vh - 26px); min-height: 560px; }
   .hc svg { flex: none; }

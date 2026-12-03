@@ -52,9 +52,8 @@ function atividades(d) {                          // produções pendentes (pró
 }
 function filtrosAgenda(d) {
   const base = atividades(d).out.filter(a => agCliente === "todos" || a.cliente === agCliente);
-  return FILTROS.map(([f, rot]) => `<button data-f="${f}" class="${f === agFiltro ? "ativo" : ""}">${rot}<span>${base.filter(a => passaEstado(a, f)).length}</span></button>`).join("")
-    + `<select id="ag-cli" aria-label="Filtrar por cliente"><option value="todos">Todos os clientes</option>${d.clientes.map(c =>
-        `<option value="${esc(c.slug)}"${c.slug === agCliente ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select>`;
+  // a empresa é escolhida no topo da aba Empresas (empresas.js define agCliente)
+  return FILTROS.map(([f, rot]) => `<button data-f="${f}" class="${f === agFiltro ? "ativo" : ""}">${rot}<span>${base.filter(a => passaEstado(a, f)).length}</span></button>`).join("");
 }
 function detalheProd(a, d) {
   const j = a.job, agora = new Date(d.agora).getTime();

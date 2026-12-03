@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="/static/css/pedidos-layout.css?v=__V__">
 <link rel="stylesheet" href="/static/css/responsivo.css?v=__V__">
 <link rel="stylesheet" href="/static/css/clientes.css?v=__V__">
+<link rel="stylesheet" href="/static/css/empresas.css?v=__V__">
 </head>
 <body>
 <div class="app">
@@ -23,11 +24,8 @@
     <div class="marca"><div class="logo-h">H</div><div><b>Hermes Criativos</b><small>Central de criação</small></div></div>
     <nav id="abas">
     <button data-aba="pedidos" class="ativo" title="Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Pedidos</span></button>
-    <button data-aba="visao" title="Clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Clientes</span></button>
-    <button data-aba="producao" title="Produção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span>Produção</span></button>
-    <button data-aba="agenda" title="Agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agenda</span></button>
-    <button data-aba="execucoes" title="Execuções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Execuções</span></button>
-    <button data-aba="notas" title="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Notas</span></button>
+    <button data-aba="visao" title="Empresas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/><path d="M9 10h.01M15 10h.01"/></svg><span>Empresas</span></button>
+    <button data-aba="config" class="aba-config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Configurações</span></button>
     </nav>
     <div class="rodape"><div class="pilulas" id="pilulas"></div><small id="hora">carregando…</small></div>
   </aside>
@@ -35,30 +33,46 @@
   <div class="topo-cel"><div class="logo-h">H</div><b>Hermes Criativos</b><div class="st-cel" id="stcel"></div></div>
   <main>
   <div id="disjuntor"></div>
-  <section id="pedidos" class="ativo"><div class="cab-pag"><div><h2>Pedidos</h2><p>Converse com o Hermes: produzir peças, ajustar, cadastrar empresas.</p></div></div><div id="ped"></div></section>
-  <section id="visao"><div class="hc" id="hc"></div></section>
-  <section id="producao"><div class="cab-pag"><div><h2>Produção</h2><p>Peças prontas para baixar, salvar no celular e postar.</p></div></div>
-    <div class="dica-cel">No celular: toque em <b>Salvar nas Fotos</b> e, na janela que abrir, escolha <b>“Salvar imagens”</b> (não “Salvar em Arquivos”).</div>
-    <div class="filtro" id="filtro"></div><div id="pecas"></div></section>
-  <section id="agenda"><div class="cab-pag"><div><h2>Agenda</h2><p>Rotinas automáticas, cota do ChatGPT e segurança.</p></div></div>
+  <section id="pedidos" class="ativo"><div class="cab-pag"><div><h2>Pedidos</h2><p>Converse com o Hermes para produzir e ajustar criativos.</p></div></div><div id="ped"></div></section>
+  <section id="visao" data-pn="producao">
+    <div class="emp-topo">
+      <div class="emp-tit"><h2>Empresas</h2><p>Produção e agenda separadas por empresa.</p></div>
+      <label class="emp-sel" title="Empresa">Empresa<select id="empSel" aria-label="Empresa"></select></label>
+      <div class="hc-seg emp-abas" id="empAbas"><button data-emp="producao">Produção</button><button data-emp="agenda">Agenda</button><button data-emp="quadro">Quadro geral</button></div>
+      <button class="btn primario emp-nova" id="empNovaBt">+ Nova empresa</button>
+    </div>
+    <div class="emp-pn" data-pn="producao">
+      <div class="dica-cel">No celular: toque em <b>Salvar nas Fotos</b> e, na janela que abrir, escolha <b>“Salvar imagens”</b> (não “Salvar em Arquivos”).</div>
+      <div id="pecas"></div>
+    </div>
+    <div class="emp-pn" data-pn="agenda" id="agenda">
+      <h3 class="sub">Fluxo de criações <span class="sub-nota">criação 2 dias antes de cada post</span></h3>
+      <div class="ag-filtros" id="agfiltro"></div>
+      <div class="fluxo" id="semana"></div>
+      <h3 class="sub">Rotinas automáticas</h3>
+      <div id="jobs"></div>
+    </div>
+    <div class="emp-pn" data-pn="quadro"><div class="hc" id="hc"></div></div>
+    <div class="emp-pn" data-pn="nova"><div id="empNova"></div></div>
+  </section>
+  <section id="config"><div class="cab-pag"><div><h2>Configurações</h2><p>Sistema, cota do ChatGPT, segurança, execuções e notas.</p></div></div>
     <div id="faixa"></div>
     <div id="cota"></div>
-    <h3 class="sub">Fluxo de criações <span class="sub-nota">criação 2 dias antes de cada post</span></h3>
-    <div class="ag-filtros" id="agfiltro"></div>
-    <div class="fluxo" id="semana"></div>
-    <h3 class="sub">Rotinas automáticas</h3>
-    <div id="jobs"></div>
+    <h3 class="sub">Rotinas gerais <span class="sub-nota">rotinas que não pertencem a uma empresa</span></h3>
+    <div id="jobsGerais"></div>
     <h3 class="sub">Segurança</h3>
     <div id="seguranca"></div>
     <details class="ag-uso"><summary>Consumo por peça</summary><div id="uso"></div></details>
     <details><summary>Detalhes técnicos (saída do Hermes)</summary>
       <div class="duas" style="padding:0 16px 16px"><pre id="cronlist"></pre><div><pre id="cronstatus"></pre><pre id="gateway" style="margin-top:12px"></pre></div></div>
     </details>
-  </section>
-  <section id="execucoes"><div class="cab-pag"><div><h2>Execuções</h2><p>O que as rotinas automáticas fizeram recentemente.</p></div></div><div id="exec"></div></section>
-  <section id="notas"><div class="cab-pag"><div><h2>Notas</h2><p>Aprendizados do Hermes e histórico da instalação.</p></div></div>
-    <details open><summary>APRENDIZADOS.md</summary><pre id="aprend"></pre></details>
-    <details><summary>NOTAS-INSTALACAO.md</summary><pre id="notastxt"></pre></details>
+    <h3 class="sub">Execuções <span class="sub-nota">o que as rotinas automáticas fizeram recentemente</span></h3>
+    <div id="execucoes"><div id="exec"></div></div>
+    <h3 class="sub">Notas <span class="sub-nota">aprendizados do Hermes e histórico da instalação</span></h3>
+    <div id="notas">
+      <details open><summary>APRENDIZADOS.md</summary><pre id="aprend"></pre></details>
+      <details><summary>NOTAS-INSTALACAO.md</summary><pre id="notastxt"></pre></details>
+    </div>
   </section>
   </main>
   </div>
@@ -72,6 +86,7 @@
 <script src="/static/js/agenda.js?v=__V__"></script>
 <script src="/static/js/pedidos.js?v=__V__"></script>
 <script src="/static/js/clientes.js?v=__V__"></script>
+<script src="/static/js/empresas.js?v=__V__"></script>
 <script src="/static/js/inicio.js?v=__V__"></script>
 </body>
 </html>

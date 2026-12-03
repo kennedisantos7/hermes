@@ -19,10 +19,11 @@ Sistema que produz criativos de redes sociais (carrosséis, posts, telão, faixa
   | Aba | CSS | JS |
   |---|---|---|
   | comum (estado, API do estado, utilitários, navegação, topo, visualizador) | `css/base.css`, `css/tema.css`, `css/responsivo.css` | `js/core.js`, `js/inicio.js` |
-  | Pedidos (chat, empresa, equipe, login) | `css/pedidos.css`, `css/pedidos-layout.css` | `js/pedidos.js` |
-  | Clientes (Hermes Canvas, Kanban, Timeline) | `css/clientes.css` | `js/clientes.js` |
-  | Produção | `css/producao.css` | `js/producao.js` |
-  | Agenda (+ Execuções e Notas, que são só HTML preenchido pelo `render` do core) | `css/agenda.css` | `js/agenda.js` |
+  | Pedidos (chat de produção, formatos, equipe, login; o formulário de nova empresa mora aqui mas é aberto pela aba Empresas) | `css/pedidos.css`, `css/pedidos-layout.css` | `js/pedidos.js` |
+  | Empresas (seletor de empresa + subabas; define `filtroCliente`/`agCliente`) | `css/empresas.css` | `js/empresas.js` |
+  | Empresas › Quadro geral (Hermes Canvas, Kanban, Timeline) | `css/clientes.css` | `js/clientes.js` |
+  | Empresas › Produção | `css/producao.css` | `js/producao.js` |
+  | Empresas › Agenda (+ Configurações: cota, segurança, Execuções e Notas, só HTML preenchido pelo `render` do core) | `css/agenda.css` | `js/agenda.js` |
   **Para mudar uma aba, leia só core.js/base.css e o arquivo daquela aba; não leia os outros.**
   Os scripts são clássicos (sem módulos) e compartilham variáveis globais: a ordem dos `<script>`/`<link>` no
   index.html importa (o `tema.css` fica entre `pedidos.css` e `pedidos-layout.css` de propósito). Chamadas de

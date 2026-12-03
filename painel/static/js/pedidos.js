@@ -146,37 +146,27 @@ function pedTopo() {
     </div></div>`;
 }
 function pedPainelDir(cli) {
-  const c = pedCli(cli), ab = P.painel || "empresa";
+  const c = pedCli(cli), ab = P.painel === "arquivos" ? "arquivos" : "formatos";   // identidade visual saiu de Pedidos (fica na aba Empresas)
   const aba = (k, n, i) => `<button class="pd-aba ${ab === k ? "on" : ""}" data-painel="${k}">${ic(i)}${n}</button>`;
   const fmtIc = f => { const [w, h] = String(f.tamanho || "").split(/\s*[x×]\s*/i).map(Number); const r = w / h; return r >= 2.6 ? "faixa" : r >= 1.25 ? "tela" : "imagem"; };
   const fmtTam = f => esc(String(f.tamanho || "").replace(/\s*[x×]\s*/i, " × "));
   const semFmt = '<div class="pd-vazio">Nenhum formato cadastrado (sai no tamanho do template).</div>';
-  let emp, fmts, arqs;
-  if (!c) emp = fmts = arqs = `<div class="pd-vazio">Selecione uma empresa à esquerda para ver a identidade visual, os formatos e os arquivos dela.</div>`;
+  let fmts, arqs;
+  if (!c) fmts = arqs = `<div class="pd-vazio">Selecione uma empresa à esquerda para ver os formatos e as referências dela.</div>`;
   else {
     const fs = c.formatos || [], sel = fmtSel(cli), as = c.arquivos || [], ss = (c.saidas || []).slice(0, 6);
-    emp = `<div class="pd-card">
-      <div class="pd-emp"><div class="pd-logo">${c.logo ? `<img src="${arq(c.logo)}" alt="">` : esc(pedIni(c.nome))}</div>
-        <div><b>${esc(c.nome)}${c.logo && (c.cores || []).length ? `<span title="Identidade visual cadastrada">${ic("verif", 1.6)}</span>` : ""}</b>
-          ${c.cidade || c.instagram ? `<small>${esc([c.cidade, c.instagram].filter(Boolean).join(" · "))}</small>` : ""}
-          <div class="pd-cores">${(c.cores || []).map(k => `<span style="background:${esc(k)}" title="${esc(k)}"></span>`).join("") || "<small>Sem paleta cadastrada</small>"}</div></div></div>
-      <div class="pd-sec"><small>Tipografia</small><b>${esc((c.fontes || []).join(" · ") || "Não cadastrada")}</b></div>
-      <div class="pd-sep"></div>
-      <div class="pd-id"><b>Identidade da marca</b><p>${esc(c.descricao || "Sem descrição cadastrada.")}</p></div></div>
-      <div class="pd-card"><div class="pd-h">Formatos disponíveis</div>${fs.map(f =>
-        `<div class="pd-fmt">${ic(fmtIc(f))}<b>${esc(f.nome)}</b><span>${fmtTam(f)}</span></div>`).join("") || semFmt}</div>`;
     fmts = `<div class="pd-card"><div class="pd-h">Formatos do próximo pedido</div><small class="pd-nota">Marque os tamanhos que o Hermes deve produzir.</small>
       ${fs.map(f => `<button class="pd-fmt ${sel.has(fmtRotulo(f)) ? "on" : ""}" data-fmt="${esc(fmtRotulo(f))}">${ic(fmtIc(f))}<b>${esc(f.nome)}</b><span>${fmtTam(f)}</span><i class="ck">${ic("ck", 3)}</i></button>`).join("") || semFmt}
       <button class="btn chip" id="pedFmtEd" style="margin-top:12px">✎ Editar formatos</button></div>`;
-    arqs = `<div class="pd-card"><div class="pd-h">Identidade e referências</div>${as.length ? `<div class="pd-arqs">${as.map((a, i) =>
+    arqs = `<div class="pd-card"><div class="pd-h">Referências</div>${as.length ? `<div class="pd-arqs">${as.map((a, i) =>
         `<button class="pd-arq" data-arq="${i}" title="${esc(a.nome)}"><img loading="lazy" src="${arq(a.caminho)}" alt=""><span>${esc(a.nome)}</span></button>`).join("")}</div>`
         : '<div class="pd-vazio">Nenhuma imagem cadastrada na pasta da empresa.</div>'}</div>
       ${ss.length ? `<div class="pd-card"><div class="pd-h">Criativos recentes</div><div class="pd-arqs">${ss.map((s, i) =>
         `<button class="pd-arq" data-saida="${i}" title="${esc(s.nome)}"><img loading="lazy" src="${arq(s.imagens[0])}" alt=""><span>${esc(s.nome)}</span></button>`).join("")}</div></div>` : ""}`;
   }
-  return `<div class="pl-col pl-dir"><div class="pd-abas">${aba("empresa", "Empresa", "loja")}${aba("formatos", "Formatos", "grade")}${aba("arquivos", "Arquivos", "pasta")}
+  return `<div class="pl-col pl-dir"><div class="pd-abas">${aba("formatos", "Formatos", "grade")}${aba("arquivos", "Arquivos", "pasta")}
       <button class="pc-tg pd-fechar" data-tg="dir" title="Recolher painel">${ic("seta", 2)}</button></div>
-    <div class="pd-corpo">${["empresa", "formatos", "arquivos"].map((k, i) => `<div class="pd-pn ${ab === k ? "on" : ""}" data-pn="${k}">${[emp, fmts, arqs][i]}</div>`).join("")}</div></div>`;
+    <div class="pd-corpo">${["formatos", "arquivos"].map((k, i) => `<div class="pd-pn ${ab === k ? "on" : ""}" data-pn="${k}">${[fmts, arqs][i]}</div>`).join("")}</div></div>`;
 }
 const pedCls = () => `ped3${P.esq === "off" ? " esq-off" : ""}${P.dir ? " dir-" + P.dir : ""} mob-${P.mob || "chat"}`;
 function pedAplicarCls() {
@@ -328,15 +318,14 @@ function pedRender() {
   const cn = pedCli(cli), gOk = pedGwOk(), selF = cli && dados ? [...fmtSel(cli)] : [];
   const est = ativo ? ["alerta", c.estado === "na fila" ? "Na fila do Hermes" : "Hermes trabalhando…"] : gOk ? ["", "Hermes conectado"] : ["erro", "Gateway do Hermes parado"];
   const esq = `<div class="pl-col pl-esq">
-      <div class="pl-tit"><b>Pedidos</b><p>Converse com o Hermes: produzir peças, ajustar, cadastrar empresas.</p></div>
+      <div class="pl-tit"><b>Pedidos</b><p>Converse com o Hermes para produzir e ajustar criativos.</p></div>
       <div class="pl-busca"><label class="pl-campo">${ic("busca")}<input id="pedBusca" placeholder="Buscar conversas..." value="${esc(P.busca || "")}" autocomplete="off"></label>
         <button class="pl-ic ${P.filtro && P.filtro !== "todos" ? "on" : ""}" data-pop="popFiltro" title="Filtrar conversas">${ic("filtro", 2)}</button>
         <div class="pop" id="popFiltro">${[["todos", "Todas as conversas"], ["andamento", "Em andamento"], ["concluido", "Concluídas"], ["erro", "Com erro ou canceladas"], ["empresa", "Só da empresa selecionada"]]
           .map(([k, n]) => `<button class="it ${(P.filtro || "todos") === k ? "on" : ""}" data-filtro="${k}">${n}</button>`).join("")}</div></div>
       <button class="pl-novo" id="pedNova">${ic("mais", 2.2)}Novo pedido</button>
       <div class="pl-emp"><label class="pl-sel" title="Empresa do pedido">${ic("loja")}<span>${esc(cn?.nome || "Geral (sem empresa)")}</span>${ic("seta", 2)}
-          <select id="pedCli" aria-label="Empresa"><option value="">Geral (sem empresa)</option>${pedClientes().map(([s, n]) => `<option value="${esc(s)}" ${s === cli ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-        <button class="pl-ic" id="pedEmpresa" title="Cadastrar nova empresa">${ic("mais", 2)}</button></div>
+          <select id="pedCli" aria-label="Empresa"><option value="">Geral (sem empresa)</option>${pedClientes().map(([s, n]) => `<option value="${esc(s)}" ${s === cli ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label></div>
       <div class="pl-convs" id="pedConvs">${pedListaHTML()}</div>
       <div class="pl-rod ${gOk ? "" : "erro"}">${ic("raio")}${gOk ? "Sistema ativo" : "Sistema com alerta"}<i></i></div></div>`;
   const centro = `<div class="pl-col ped-chat">
@@ -346,7 +335,7 @@ function pedRender() {
           <button class="pc-tg tg-mais ${P.mais ? "on" : ""}" data-tg="mais" title="Mais atalhos">${ic("seta", 2)}</button></div></div>
       <div class="pc-acoes">${ACOES.map(([n, i, k], j) => `${j ? '<span class="sep"></span>' : ""}<button class="pc-ac ${j ? "" : "prim"}" data-ac="${k}">${ic(i)}${n}</button>`).join("")}</div>
       <div class="pc-mais ${P.mais ? "on" : ""}">${ATALHOS.map((a, i) => i === 0 || i === 2 ? "" : `<button class="btn chip" data-at="${i}">${esc(a[0])}</button>`).join("")}</div>
-      <div class="msgs" id="pedMsgs">${msgs || `<div class="msg sistema"><b>O que o Hermes pode fazer agora?</b><br>Produzir peças, refazer e ajustar textos, cadastrar empresas, atualizar cronogramas.<br>Escolha a empresa, use uma ação ou escreva. Fotos, PDFs e calendários você anexa pelo clipe.</div>`}${prog}</div>
+      <div class="msgs" id="pedMsgs">${msgs || `<div class="msg sistema"><b>O que o Hermes pode fazer agora?</b><br>Produzir peças, refazer e ajustar textos e imagens dos criativos.<br>Escolha a empresa, use uma ação ou escreva. Fotos, PDFs e calendários você anexa pelo clipe.</div>`}${prog}</div>
       <div class="compor">
         <div class="anexos-sel">${P.anexos.map(a => `<span>📎 ${esc(a.nome)}</span>`).join("")}</div>
         ${cli ? `<div class="pc-fmt">Formatos:${selF.length ? selF.map(f => `<span>${esc(f)}</span>`).join("") : "<span>nenhum marcado</span>"}<button class="pc-link" data-painel="formatos">alterar</button></div>` : ""}
@@ -359,9 +348,9 @@ function pedRender() {
       </div></div>`;
   el.innerHTML = `${pedTopo()}<div class="${pedCls()}">${esq}${centro}${pedPainelDir(cli)}</div>`;
   pedLigarFmt();
-  if (P.modo === "empresa" || P.modo === "equipe") {
-    el.querySelector(".ped-chat").innerHTML = P.modo === "empresa" ? telaEmpresa() : telaEquipe();
-    pedLigarLateral(); P.modo === "empresa" ? pedLigarEmpresa() : pedLigarEquipe(); return;
+  if (P.modo === "equipe") {                     // cadastro de empresa saiu de Pedidos: fica na aba Empresas (empresas.js)
+    el.querySelector(".ped-chat").innerHTML = telaEquipe();
+    pedLigarLateral(); pedLigarEquipe(); return;
   }
   const box = $("#pedMsgs"); box.scrollTop = box.scrollHeight;
   const ta = $("#pedTxt"), ajusta = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 160) + "px"; };
@@ -405,7 +394,6 @@ function pedLigarLateral() {
     $("#ped .pl-sel span").textContent = pedCli(P.cliente)?.nome || "Geral (sem empresa)"; pedRefrescaFmt();
   };
   $("#pedNova").onclick = () => { P.modo = ""; P.mob = "chat"; P.atual = null; P.conv = null; P.anexos = []; P.rascunho = ""; P.cliente = ""; pedRender(); };
-  $("#pedEmpresa").onclick = () => { P.modo = "empresa"; P.mob = "chat"; P.anexos = []; pedRender(); };
   $("#pedEquipe") && ($("#pedEquipe").onclick = async () => { P.modo = "equipe"; P.mob = "chat"; P.senhaNova = null; await pedUsuarios(); pedRender(); });
   $("#pedSair").onclick = async () => { await api("/api/sair", {}); P.logado = false; P.eu = null; pedRender(); };
   $("#pedSenhaBtn").onclick = () => pedTrocarSenha(false);
@@ -432,7 +420,8 @@ function pedLigarEquipe() {
     await pedUsuarios(); pedRender();
   });
 }
-function pedLigarEmpresa() {
+// formulário "Nova empresa" (desenhado pela aba Empresas): redesenhar = refaz o formulário; voltar = sai dele
+function pedLigarEmpresa(redesenhar = pedRender, voltar = () => { P.modo = ""; pedRender(); }) {
   const guardar = () => { P.emp = { nome: $("#emNome").value, pasta: $("#emPasta").value, seg: $("#emSeg").value, cidade: $("#emCidade").value,
                                     insta: $("#emInsta").value, zap: $("#emZap").value, fmt: $("#emFmt").value, obs: $("#emObs").value }; };
   const e = P.emp || {};
@@ -440,7 +429,7 @@ function pedLigarEmpresa() {
     .forEach(([id, k]) => { if (e[k] !== undefined) $("#" + id).value = e[k]; });
   $("#emNome").oninput = () => { if (!$("#emPasta").dataset.mexeu) $("#emPasta").value = $("#emNome").value ? "Clientes e Projetos/" + $("#emNome").value : ""; };
   $("#emPasta").oninput = () => { $("#emPasta").dataset.mexeu = 1; };
-  $("#emVoltar").onclick = () => { P.modo = ""; pedRender(); };
+  $("#emVoltar").onclick = voltar;
   $("#emArq").onchange = async ev => {
     guardar();
     for (const f of ev.target.files) {
@@ -449,7 +438,7 @@ function pedLigarEmpresa() {
         const j = await r.json(); if (!r.ok) throw new Error(j.erro || "falhou"); P.anexos.push({ nome: f.name, caminho: j.caminho }); toast(`${f.name} anexado.`); }
       catch (err) { toast(`${f.name}: ${err.message}`, 6000); }
     }
-    pedRender();
+    redesenhar();
   };
   $("#emCriar").onclick = async () => {
     guardar(); const d = P.emp;
@@ -457,7 +446,9 @@ function pedLigarEmpresa() {
     try {
       const c = await api("/api/empresa", { nome: d.nome, pasta_drive: d.pasta, segmento: d.seg, cidade: d.cidade, instagram: d.insta,
                                             whatsapp: d.zap, observacoes: d.obs, formatos, anexos: P.anexos.map(a => a.caminho) });
-      P.modo = ""; P.emp = null; P.anexos = []; P.atual = c.id; P.conv = c; await pedLista(); pedRender(); pedAcompanhar();
+      P.modo = ""; P.emp = null; P.anexos = []; P.atual = c.id; P.conv = c;
+      voltar(); $('#abas button[data-aba="pedidos"]').click();   // acompanha o cadastro na conversa, em Pedidos
+      await pedLista(); pedRender(); pedAcompanhar();
       toast("Pedido de cadastro enviado ao Hermes.");
     } catch (err) { toast(err.message, 6000); }
   };
